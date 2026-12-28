@@ -1,0 +1,99 @@
+{
+  "schema": "diary-preview-runtime-acceptance-plan-v1",
+  "revision": "ecb5a2326388368f605bc246319bd64ce7a1ae34",
+  "decision": "HOLD",
+  "fixture_files": [
+    {
+      "path": "skogskoll/tests/browser/diary_preview_dom.py",
+      "git_blob": "d4f039a79c519d15a48d05de7a22f228efe2c4b5",
+      "sha256": "2e9d087ae88b93ea13dcbe475229cbf72fdbfc3ff059739738ea295a3b298e90",
+      "bytes": 11086
+    },
+    {
+      "path": "skogskoll/tests/browser/offline_browser.py",
+      "git_blob": "cfc784dd70ccc597464342197c9f867fc92f18b4",
+      "sha256": "0b15af8e115cd8ce82deb774efcc97310225c34f39258a12e2104cdda7137b07",
+      "bytes": 10783
+    },
+    {
+      "path": "skogskoll/tests/browser/diary-preview-dom-fixture.html",
+      "git_blob": "2da189c87337c63f075650a49f53151299f24820",
+      "sha256": "9218e8d47f40fa3832ba2b84e6c7bdb60eb7c10481279d78bfba273f47d5916d",
+      "bytes": 895
+    },
+    {
+      "path": "skogskoll/tests/browser/diary-preview-dom-fixture.css",
+      "git_blob": "37ad92ea2affa38fd6abcd6ee2f572bf5860b2ae",
+      "sha256": "b72739c045a2b01013738e4882602530d9754dd4ae0e2710fe7371f73ab79037",
+      "bytes": 884
+    },
+    {
+      "path": "skogskoll/tests/browser/diary-preview-dom-fixture.mjs",
+      "git_blob": "8449227c891679df0524beb42f9045f7689d14a3",
+      "sha256": "6cdbc2d321772ce0d6797d93092b7804b5a11a053940d23ce7529e532782a417",
+      "bytes": 5478
+    },
+    {
+      "path": "skogskoll/src/synthetic-preview-host-rehearsal.mjs",
+      "git_blob": "568544f288fe9c1743192c31a1a966d51ec9b653",
+      "sha256": "045b463450a415b6081828d00b05350569094c12831e8d57433ff17495c3cd89",
+      "bytes": 7098
+    },
+    {
+      "path": "skogskoll/src/synthetic-consumer-lifecycle.mjs",
+      "git_blob": "423b787fb9339bf03fda5bba9f7e11b9819f826e",
+      "sha256": "1934fa9ffef2d755cf844a8e058678238d0e8e2b0a34001a9116ffe4a6396be3",
+      "bytes": 7255
+    }
+  ],
+  "profiles": [
+    {
+      "width": 375,
+      "height": 700,
+      "status": "NOT_RUN"
+    },
+    {
+      "width": 1024,
+      "height": 700,
+      "status": "NOT_RUN"
+    }
+  ],
+  "historical_runner_inventory": {
+    "jobs": [
+      155235204727,
+      158942889530
+    ],
+    "reports_equal": true,
+    "decision": "REJECT_OBSERVED_CANDIDATE",
+    "image": "20261129.29.1",
+    "package": "158.0.8127.88-1",
+    "browser_mode": "0777",
+    "network_namespace": "unavailable_hold",
+    "playwright_metadata": null
+  },
+  "required_evidence": [
+    "independent_runtime_and_dependency_provenance",
+    "current_security_review",
+    "python_playwright_compatibility",
+    "independent_os_no_egress_and_sandbox",
+    "hard_deadline_and_process_tree_cleanup",
+    "exact_seven_fixture_bytes",
+    "separate_owner_one_shot_approval",
+    "both_profile_success_and_independent_route_error_receipt"
+  ],
+  "proposed_limits": {
+    "browser_launches": 1,
+    "profile_contexts": 2,
+    "hard_total_seconds": 120,
+    "retries": 0,
+    "external_requests": 0,
+    "max_new_cost_sek": 0
+  },
+  "authority": {
+    "browser_execution": false,
+    "installation": false,
+    "source_access": false,
+    "customer_release": false
+  },
+  "actual_browser_cases": 0
+}
