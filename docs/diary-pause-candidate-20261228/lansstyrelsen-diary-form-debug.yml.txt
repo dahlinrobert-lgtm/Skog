@@ -1,0 +1,27 @@
+name: Debug Länsstyrelsen diary form
+
+on:
+  push:
+    paths:
+      - "scripts/probe_lansstyrelsen_diary.py"
+      - ".github/workflows/lansstyrelsen-diary-form-debug.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate probe syntax without execution
+        run: python -m py_compile scripts/probe_lansstyrelsen_diary.py
+      - name: Report acquisition not run
+        run: echo "DIARY_ACQUISITION_PAUSED; syntax only; no live form inspection."
