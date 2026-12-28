@@ -1,3 +1,7 @@
+## 2026-12-28 – Gemensam fältvis dataskyddskvalificering (P0)
+
+[Gemensam fältmodell](SKOGSSIKT_SHARED_FIELD_PRIVACY_P0_20261228.md) och [maskinläsbar kandidat](SKOGSSIKT_SHARED_FIELD_PRIVACY_P0_V1.json) kompletterar befintlig käll-/rättighetsmatris med användningsspecifik granskning per källa/produkt/vy/fält/ändamål/operation/mottagare. Exakt 51 P1b-diariefält klassade dokumentärt, separata exempelprofiler för avverkningsanmälningar och Fastighetsindelning Nedladdning (inte faktiska schemagranskningar eller överförda tillstånd). Rättslig grund och retention ej valda; alla nya behandlings- och kundflaggor false. Befintliga produktvillkor och redan godkända avgränsade behandlingar oförändrade. Nästa isolerad syntetisk inspektor P0.1; ingen behandling, drift, arkiv- eller kundändring här.
+
 ## 2026-12-12 – Skogsstyrelsens avverkningsanmälningar: produktspecifik CC0-granskning och Azure-grind
 
 Den officiella sidan [Villkor för nyttjande av Skogsstyrelsens geodata](https://www.skogsstyrelsen.se/e-tjanster-och-kartor/karttjanster/geodatatjanster/villkor/) kontrollerades 2026-12-12. Den anger att villkoren gäller geodata producerade av Skogsstyrelsen och att geodata, om inget annat anges, är öppna data under CC0 1.0 Universal. Sidan var senast uppdaterad 2026-12-10.
