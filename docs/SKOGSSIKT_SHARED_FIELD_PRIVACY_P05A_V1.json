@@ -1,0 +1,589 @@
+{
+  "schema": 1,
+  "id": "P0.5a",
+  "base": "2a3ae39e5da966d522131a80cae3e161c1b512c1",
+  "date": "2026-12-29",
+  "assessment": "documentary_customer_projection_candidate_only",
+  "pins": {
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P04B_20261229.md": "398f363fc2e8840b8bf6ae7bd5477be434de439d",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P04A_V1.json": "9d003c6c1132afcac39b3cc345fee1130a2ab327",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P02C_V1.json": "38b83f48f1b81252b51e0d607d4f7982de909db7",
+    "docs/CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md": "009a962f7482050609c513bf867fa34e5ade0279",
+    "docs/LANTMATERIET_CUSTOMER_PROPERTY_QUERY_MODEL.md": "a9d31cf008f572fa709de689a23e3afe2183e783",
+    "docs/NATIONAL_HARVEST_SERVING_DATA_CONTRACT.md": "96d9d1d01b61c3b033440b0672ed3eae887f107b",
+    "docs/PROPERTY_HARVEST_SEARCH_RESUME_20261219.md": "80afad18c209b78875ae03cb628bcf821013142f",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P04A_20261229.md": "d54b273ddbe1b10e1e6dbdb245deb94ccf11ab11",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P03C_20261228.md": "81cb45ee3204938613b37e2f14d50d1141a7a874",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P02A_20261228.md": "11be72fc69cfc949a4e1fa7f0d1eda2fc48518eb",
+    "docs/source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md": "301f35a7fcef148ff53630211546fb4bea804d7d",
+    "skogskoll/docs/PROPERTY_SEARCH_INTEGRATION.md": "0bf62af4a12a6104176f47b44d71eb6ae1e5399a",
+    "docs/SKOGSSIKT_V1_SYNTHETIC_CUSTOMER_CLIENT_2026-12-20.md": "7f5132a0f8e70f3357eb23998ae41d9e449c12b9",
+    "docs/PM_035_LOCAL_HARVEST_PROJECTION_20261226.md": "25f707c534782740bc4813d5bb04523944af4e3c",
+    "docs/LANSSTYRELSEN_DIARY_PREVIEW_PAYLOAD_D2_2F7_2026-12-28.md": "a3946e56eefbcc93f9bc0f1ac9c4cdbb7e8d3f70",
+    "docs/LANSSTYRELSEN_DIARY_PREVIEW_DOM_D2_2F8_2026-12-28.md": "4990b14abff88d8e103cc7477b5445b5e02b8ac6",
+    "docs/LANSSTYRELSEN_DIARY_PREVIEW_RUNTIME_D2_2F8B_2026-12-28.md": "e4c9fc8572f9f3abb5d1c188e1aa4e3b809267c8",
+    "docs/LANSSTYRELSEN_DIARY_DELTA_D1_4B_2026-12-29.md": "17ddd44661c2da1c12fcff9a28e68ce0d37586a9",
+    "scripts/shared_privacy_combination_rehearsal.py": "b9923ac66e4687368a8beaad968ff77380d97768",
+    "scripts/shared_privacy_checkpoint_graph_rehearsal.py": "f56db9bd3d0a68b1203a22369cc07d18fc335edc",
+    "scripts/property_first_offline.py": "f92e559ae42ad7cf7a0125a03972cffd56c41e86",
+    "scripts/pm035_local_harvest_projection.py": "f800924a7015f66a485f3f98d73699d706590a5f",
+    "skogskoll/tests/browser/customer-journey/release-client.mjs": "96c088960782b4e571a1b6b89ba845badf2d16be",
+    "docs/rights-and-restrictions-matrix.md": "0180dea06e8107d6a62205acc8516b5c42c889f9",
+    "data-platform/config/sources.yml": "0d9135d808f518a96d06c910eeae01b91a3beabb",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P0_V1.json": "2431de407cc02862792fb3e2b3b86a6a7058191d"
+  },
+  "owner_choice": {
+    "option": "B",
+    "effect": "offline_no_new_authority_contact",
+    "evidence": "docs/LANSSTYRELSEN_DIARY_DELTA_D1_4B_2026-12-29.md",
+    "actual_grant": false
+  },
+  "prior": {
+    "M_deliberate_record_fields": 0,
+    "C_candidates": [
+      {
+        "view": "diary_snapshot",
+        "path": "diary_number",
+        "disposition": "transient_identity_candidate_only_if_indispensable"
+      },
+      {
+        "view": "diary_snapshot",
+        "path": "county",
+        "disposition": "configured_context_candidate_not_source_membership_proof"
+      },
+      {
+        "view": "diary_snapshot",
+        "path": "run_id",
+        "disposition": "locally_generated_run_metadata_candidate"
+      },
+      {
+        "view": "diary_snapshot",
+        "path": "observed_at",
+        "disposition": "locally_generated_observation_metadata_candidate"
+      },
+      {
+        "view": "diary_snapshot",
+        "path": "registration_interval",
+        "disposition": "configured_context_candidate_not_verified_filter_semantics"
+      },
+      {
+        "view": "diary_snapshot",
+        "path": "search_terms",
+        "disposition": "configured_context_candidate_not_verified_filter_semantics"
+      }
+    ],
+    "C_join_allowed": false,
+    "requirements": [
+      {
+        "id": "controller_and_role",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "purpose_and_necessity",
+        "status": "QUALITATIVE_REVIEW",
+        "verified": false
+      },
+      {
+        "id": "identifiability_and_join_risk",
+        "status": "QUALITATIVE_REVIEW",
+        "verified": false
+      },
+      {
+        "id": "source_rights_and_method",
+        "status": "CONDITIONAL_SUPPORT",
+        "verified": false
+      },
+      {
+        "id": "lawful_basis_or_documented_non_personal_scope",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "article_9_10_screen",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "retention_and_review_date",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "access_security_and_recipients",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "transparency_and_rights_workflow",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "impact_assessment_screen",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "independent_approval_and_revision",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      }
+    ],
+    "actual_product_version": null,
+    "actual_recipient": null,
+    "legal_basis": null,
+    "retention_days": null
+  },
+  "recipient_boundary": {
+    "fixture": "synthetic_customer_candidate",
+    "candidate_future": "registered_customer_exact_authorized_scope",
+    "actual_recipient": null,
+    "anonymous_public": "no_relation_rows",
+    "operator": "separate_internal_evidence_no_customer_egress",
+    "raw_export": "excluded_current_scope",
+    "actual_auth_verified": false,
+    "actual_product_version": null
+  },
+  "authority": {
+    "real_data": false,
+    "join": false,
+    "store": false,
+    "export": false,
+    "customer_display": false,
+    "source_contact": false,
+    "actual_api": false,
+    "actual_map": false,
+    "actual_alerts": false,
+    "actual_browser": false
+  },
+  "actual_gate": "HOLD",
+  "actual_residual_risk": "unknown",
+  "precision": {
+    "area_decimals": null,
+    "share_decimals": null,
+    "date_granularity": null,
+    "small_group_threshold": null,
+    "retention_days": null,
+    "fixture_precision_has_no_legal_effect": true
+  },
+  "envelope": {
+    "scope_fields": [
+      "source_label",
+      "scope_slot",
+      "selection_role",
+      "coverage_status",
+      "freshness_status",
+      "result_state"
+    ],
+    "coverage_states": [
+      "complete",
+      "partial",
+      "failed",
+      "stale",
+      "unknown",
+      "not_requested"
+    ],
+    "freshness_states": [
+      "current_qualified",
+      "historical_qualified",
+      "stale",
+      "unknown"
+    ],
+    "result_states": [
+      "candidate_rows",
+      "verified_no_positive_relation",
+      "unavailable",
+      "not_requested"
+    ],
+    "rules": [
+      "candidate_rows only when exact authorized context, complete qualified source and selection scope, current admitted heads, independently reviewed minimization and fixture gate; no actual projection",
+      "verified_no_positive_relation only independent exact complete zero receipt, no suppressed or unqualified rows; not no activity",
+      "unavailable gives no rows/counts/hidden metadata; do not reveal existence or reason of restricted record",
+      "no old row/cache fallback and no implicit zero; separate sources and selections; separately qualified unrelated lanes may remain",
+      "coverage/freshness labels require independently qualified non-sensitive context; otherwise unknown; scope slot from authorized request only, never discovered hidden record",
+      "verified_no_positive_relation only when no candidate row including boundary-only rows; if boundary contact is qualified render distinct row, not empty",
+      "current_qualified describes verified source recency policy only, not current activity or completeness of all sources"
+    ],
+    "actual_gate": "HOLD"
+  },
+  "row_fields": [
+    {
+      "name": "source_label",
+      "type": "fixed_enum",
+      "necessity": "Förstå vem som rapporterar anmälan",
+      "rule": "skogsstyrelsen_harvest_notifications_only; property attribution separate fixed template",
+      "real_display_approved": false
+    },
+    {
+      "name": "scope_slot",
+      "type": "response_local_ordinal",
+      "necessity": "Skilja uttryckligen valda fastigheter och grannrelationer",
+      "rule": "ordered current authorized selection only; no stable ID or cross-session alias; selection label separate",
+      "real_display_approved": false
+    },
+    {
+      "name": "selection_role",
+      "type": "fixed_enum",
+      "necessity": "Skilja vald fastighet och direkt granne",
+      "rule": "selected_property|shared_boundary_neighbor; corner/proximity not neighbor; explicit separate qualified mode only",
+      "real_display_approved": false
+    },
+    {
+      "name": "event_kind",
+      "type": "fixed_enum",
+      "necessity": "Förstå att anmälan inte är utförd avverkning",
+      "rule": "planned_notification only J01/J02; no ongoing/completed inference",
+      "real_display_approved": false
+    },
+    {
+      "name": "relation_kind",
+      "type": "fixed_enum",
+      "necessity": "Skilja positiv skärning och gränskontakt",
+      "rule": "polygon_positive|boundary_contact; point/line/near distinct negative diagnostics not positive polygon hits; boundary area/share null not zero; unsupported geometry type abstains; no near implicit",
+      "real_display_approved": false
+    },
+    {
+      "name": "relation_quality",
+      "type": "fixed_enum",
+      "necessity": "Förstå osäkerhet",
+      "rule": "qualified_fixture_only on positive route; unknown/unverified suppress row for affected scope",
+      "real_display_approved": false
+    },
+    {
+      "name": "geometry_basis",
+      "type": "fixed_enum",
+      "necessity": "Skilja aktuell geometri från historisk händelse",
+      "rule": "current_property_geometry; never historical owner or legal boundary",
+      "real_display_approved": false
+    },
+    {
+      "name": "source_received_day",
+      "type": "date_or_null",
+      "necessity": "När anmälan inkom",
+      "rule": "Inkomdatum/received_at only when independently qualified and necessary; source role explicit; no fallback",
+      "real_display_approved": false
+    },
+    {
+      "name": "observed_day",
+      "type": "date_or_null",
+      "necessity": "När källversionen observerades",
+      "rule": "source snapshot captured date only, not event/registration/publish/build date; independent qualification; historic observed dates separate from current property geometry; no actual date precision granted",
+      "real_display_approved": false
+    },
+    {
+      "name": "observation_kind",
+      "type": "fixed_enum",
+      "necessity": "Skilja baslinje från senare jämförbar observation",
+      "rule": "baseline|later_comparable_observation|historical_observation; never implies actual action or alert",
+      "real_display_approved": false
+    },
+    {
+      "name": "intersection_area_ha",
+      "type": "nonnegative_decimal_or_null",
+      "necessity": "Berörd yta för vald fastighet",
+      "rule": "independently verified unique polygon intersection; m2/10000; positive raw area may round to zero only with explicit below_precision state; null if precision withheld; no reporting of area from buffer as property area",
+      "real_display_approved": false
+    },
+    {
+      "name": "share_property_pct",
+      "type": "decimal_0_100_or_null",
+      "necessity": "Andel av vald fastighets jämförbara geometri",
+      "rule": "100 * unique intersection / valid selected-property union area; no denominator substitution or summing across properties",
+      "real_display_approved": false
+    },
+    {
+      "name": "share_source_pct",
+      "type": "decimal_0_100_or_null",
+      "necessity": "Andel av källpolygonen, separat från fastighetsandel",
+      "rule": "100 * unique intersection / valid source polygon area; separate denominator; not declared_area_ha",
+      "real_display_approved": false
+    },
+    {
+      "name": "area_display_state",
+      "type": "fixed_enum",
+      "necessity": "Skilja liten positiv yta, okänd eller ej tillämplig",
+      "rule": "quantified|below_precision|withheld|not_applicable; no false zero; actual precision null",
+      "real_display_approved": false
+    },
+    {
+      "name": "attribution_label",
+      "type": "fixed_template",
+      "necessity": "Källangivelse utan identifierande metadata",
+      "rule": "qualified fixed source/product attribution; exact legal text remains unqualified; no arbitrary links or source IDs",
+      "real_display_approved": false
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "J01",
+      "sources": [
+        "skogsstyrelsen.harvest_notifications",
+        "lantmateriet.fastighetsindelning_nedladdning_vector"
+      ],
+      "parent_priority": "FIRST_SYNTHETIC",
+      "route": "fixture_candidate_relation",
+      "recipient": "synthetic_customer_candidate",
+      "row_fields": [
+        "source_label",
+        "scope_slot",
+        "selection_role",
+        "event_kind",
+        "relation_kind",
+        "relation_quality",
+        "geometry_basis",
+        "source_received_day",
+        "observed_day",
+        "observation_kind",
+        "intersection_area_ha",
+        "share_property_pct",
+        "share_source_pct",
+        "area_display_state",
+        "attribution_label"
+      ],
+      "disposition": "selected property or explicit qualified shared boundary neighbour, positive relation and distinct boundary, no raw IDs/geometry",
+      "actual_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      }
+    },
+    {
+      "id": "J02",
+      "sources": [
+        "skogsstyrelsen.harvest_notifications",
+        "lantmateriet.fastighetsindelning_nedladdning_vector"
+      ],
+      "parent_priority": "NEXT_SYNTHETIC",
+      "route": "fixture_candidate_history",
+      "recipient": "synthetic_customer_candidate",
+      "row_fields": [
+        "source_label",
+        "scope_slot",
+        "selection_role",
+        "event_kind",
+        "relation_kind",
+        "relation_quality",
+        "geometry_basis",
+        "source_received_day",
+        "observed_day",
+        "observation_kind",
+        "intersection_area_ha",
+        "share_property_pct",
+        "share_source_pct",
+        "area_display_state",
+        "attribution_label"
+      ],
+      "disposition": "separate historic observation/current geometry; comparable qualified scope, no alerts from baseline, no historical ownership",
+      "actual_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      }
+    },
+    {
+      "id": "J03",
+      "sources": [
+        "lansstyrelsen.public_diary",
+        "lantmateriet.fastighetsindelning_nedladdning_vector"
+      ],
+      "parent_priority": "DEFER_EXACT_JOIN",
+      "route": "deferred_independent_context",
+      "recipient": "no_rows",
+      "row_fields": [],
+      "disposition": "no diary parcel join or public case row; county/municipality context only future separately qualified",
+      "actual_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      }
+    },
+    {
+      "id": "J04",
+      "sources": [
+        "lansstyrelsen.public_diary",
+        "lansstyrelsen.lifetaiga_actions"
+      ],
+      "parent_priority": "DEFER_LIFE2TAIGA",
+      "route": "deferred_independent_layers",
+      "recipient": "no_rows",
+      "row_fields": [],
+      "disposition": "Life2Taiga paused, no case/event linkage or new layer release",
+      "actual_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      }
+    },
+    {
+      "id": "J05",
+      "sources": [
+        "copernicus.sentinel",
+        "lantmateriet.fastighetsindelning_nedladdning_vector"
+      ],
+      "parent_priority": "LATER_SEPARATE",
+      "route": "generic_signal_abstain",
+      "recipient": "no_rows",
+      "row_fields": [],
+      "disposition": "only invented diagnostic; no pixels, actual change/no-change or true Sentinel result",
+      "actual_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      }
+    },
+    {
+      "id": "J06",
+      "sources": [
+        "lansstyrelsen.public_diary",
+        "skogsstyrelsen.harvest_notifications",
+        "lantmateriet.fastighetsindelning_nedladdning_vector"
+      ],
+      "parent_priority": "NEGATIVE_SYNTHETIC",
+      "route": "negative_composition_only",
+      "recipient": "no_rows",
+      "row_fields": [],
+      "disposition": "no protected small groups, counts, complements, aggregates, stable IDs or cross-source triad; no numeric anonymity threshold",
+      "actual_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      }
+    },
+    {
+      "id": "J07",
+      "sources": [
+        "skogsstyrelsen.harvest_notifications",
+        "lantmateriet.fastighetsindelning_nedladdning_vector"
+      ],
+      "parent_priority": "EXCLUDE_CURRENT_SCOPE",
+      "route": "clear_restriction_current_scope",
+      "recipient": "no_rows",
+      "row_fields": [],
+      "disposition": "standalone property raw redistribution/export outside current documented purpose blocked",
+      "actual_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      }
+    }
+  ],
+  "surfaces": [
+    {
+      "surface": "feed_list",
+      "candidate": "J01_J02_exact_minimized_rows",
+      "raw_fallback": false,
+      "real_authorized": false
+    },
+    {
+      "surface": "detail",
+      "candidate": "same_projection_no_enrichment_or_new_scope",
+      "raw_fallback": false,
+      "real_authorized": false
+    },
+    {
+      "surface": "watch_history",
+      "candidate": "J02_same_projection_current_evidence_no_historic_owner",
+      "raw_fallback": false,
+      "real_authorized": false
+    },
+    {
+      "surface": "map",
+      "candidate": "separate_qualified_geometry_contract_no_coordinates_in_this_contract",
+      "raw_fallback": false,
+      "real_authorized": false
+    },
+    {
+      "surface": "notification",
+      "candidate": "deferred_no_alerts",
+      "raw_fallback": false,
+      "real_authorized": false
+    },
+    {
+      "surface": "export_download",
+      "candidate": "deferred_no_raw_or_derived_export_grant",
+      "raw_fallback": false,
+      "real_authorized": false
+    },
+    {
+      "surface": "cache_restore",
+      "candidate": "internal_only_current_graph_custody_recheck_no_customer_fallback",
+      "raw_fallback": false,
+      "real_authorized": false
+    },
+    {
+      "surface": "log_analytics",
+      "candidate": "fixed_sanitized_diagnostics_no_row_or_query_payload",
+      "raw_fallback": false,
+      "real_authorized": false
+    }
+  ],
+  "excluded": [
+    "raw_source_object_id",
+    "case_reference",
+    "diary_number",
+    "owner_or_contact",
+    "raw_title_or_free_text",
+    "attachments",
+    "property_register_reference",
+    "stable_or_cross_scope_alias",
+    "source_polygon_or_centroid",
+    "property_geometry",
+    "coordinates_or_precise_reference_radius",
+    "raw_feature_or_attributes",
+    "digest_receipts_or_custody_vector",
+    "raw_export_or_counts",
+    "customer_identity_or_token"
+  ],
+  "p05b": {
+    "status": "NOT_RUN",
+    "required": [
+      "strict_projection_allowlist_no_extra_or_nested_fields",
+      "exact_recipient_session_scope_and_product_version",
+      "qualitative_review_and_binding_restriction",
+      "independently_expected_P03C_graph_vector_ticket_recheck",
+      "canonical_payload_digest_and_exact_source_request_binding",
+      "synthetic_area_denominator_and_below_precision",
+      "date_roles_null_and_historical_current_geometry",
+      "independent_complete_zero_and_suppression_no_false_absence",
+      "multi_property_roles_and_no_sum_or_stable_alias",
+      "detail_feed_history_parity_and_no_raw_map_export",
+      "stale_async_revocation_cache_restore_negative",
+      "composition_history_rollback_limitation_no_external_publish",
+      "independent_layer_status_and_no_existence_or_count_leak",
+      "boundary_only_vs_verified_zero_and_missing_denominator"
+    ]
+  },
+  "p06": {
+    "status": "HOLD",
+    "actual_grant": false
+  }
+}
