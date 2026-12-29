@@ -1,0 +1,630 @@
+{
+  "schema_version": "skogssikt_snapshot_manifest_contract_v1",
+  "task_id": "GD9.6e6f.2b.4a.1g2b.4b.4a",
+  "kind": "documentary_contract_not_validator_or_actual_manifest",
+  "reference_main": "19bf5fe950552105a4f0b9675d6274b76f2c5d6b",
+  "owner_route": "B_snapshot_first",
+  "reference_pins": [
+    {
+      "path": "tests/test_sentinel_reference_laser_ftps_documentary_gate.py",
+      "sha": "3f3e8cb881cb3baea140d98400574d4951771ea6"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c",
+      "sha": "ee151718cf488161fd6b1350a4a3c1ab7ae43e4d"
+    },
+    {
+      "path": "scripts/.gitattributes",
+      "sha": "cb08b851f0cd73181052616becfaa0d50e3dc4f4"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_evidence_contract.py",
+      "sha": "1770a0aa2118381d9aa77e8c2bef2ad0773eab5b"
+    },
+    {
+      "path": "scripts/test_inventory_owner_status_fixture.ps1",
+      "sha": "6268871a3fd49ff6b9bb2aa2918ef2fab6b41423"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_pe_dependency_contract.py",
+      "sha": "66327f923fa7936f12177f33c07b92fd90703a18"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_build_origin_contract.py",
+      "sha": "109b82a54ee12332640df39007652532084791cf"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_linux_namespace_fixture.py",
+      "sha": "f06c135f47ef43b562fa0eab66d15a08278b1318"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c",
+      "sha": "48f415e34ed5fe94ca2f6bfca3a57cf2e20a5c3a"
+    },
+    {
+      "path": "scripts/diary_aiv_https_custody_rehearsal.py",
+      "sha": "d5799b633dbee337b4ed4e93c35e43bd26f35ef9"
+    },
+    {
+      "path": "scripts/source_acquisition_https_rehearsal.py",
+      "sha": "3f2c71d5c9edec41da399e6e12b15c984c55fb9f"
+    },
+    {
+      "path": "scripts/source_acquisition_metadata_mappers.py",
+      "sha": "dab61272de988bb23a5b5102a88655f2b9ccc00b"
+    },
+    {
+      "path": "scripts/source_acquisition_policy_rehearsal.py",
+      "sha": "1d72652215f4d8b14282522f58e25912b6bcfa63"
+    },
+    {
+      "path": "tests/test_source_acquisition_https_rehearsal.py",
+      "sha": "bd4572e40ce11cea112f28be2c3503894f7b0fcb"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_https_transport.py",
+      "sha": "713e53e36c4e1c53bb3a786526bc79d23d02e35d"
+    },
+    {
+      "path": "scripts/diary_aiv_metadata_transport_rehearsal.py",
+      "sha": "d4b1f4269f3bdbfd175ab55142f70fb6ceee1d0e"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4_NATIVE_METHOD_QUALIFICATION_20261228.md",
+      "sha": "42b3008424027bcb1ce3a25e75b4f4007d529cac"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_file_contract.c",
+      "sha": "62ae3eed37a75c71d44fcc4e549e5e3ed11253ed"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+      "sha": "a61647e1e3b667f217847a519e765a0570b3b401"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_job_fixture.c",
+      "sha": "994504e9d53f0e12e7a4f2f50a0be2cfe1a29607"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_reader_job_composition.c",
+      "sha": "a1d9c42332ded0d236f215138423758e914c3281"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_path_fixture.c",
+      "sha": "2eb80887c4aef47fdf736b2362afce8cab1ac96e"
+    },
+    {
+      "path": "scripts/source_acquisition_transport_rehearsal.py",
+      "sha": "37fe1cab0df3b8122dca681f5804db277b46865c"
+    },
+    {
+      "path": "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P0_20261228.md",
+      "sha": "ced238acf22050af207a9fff82fa832f114247b4"
+    },
+    {
+      "path": ".github/workflows/sentinel-reference-eligibility.yml",
+      "sha": "8c17a4312b5fd0889d0f230f492680fb55f78e49"
+    },
+    {
+      "path": "scripts/ci_sentinel_windows_route.py",
+      "sha": "111467d8419ff6111afabb4e41e37acc56a0a895"
+    },
+    {
+      "path": "tests/test_ci_sentinel_windows_route.py",
+      "sha": "11603c987c794c78946a432a379732548e3a3567"
+    },
+    {
+      "path": "scripts/ci_sentinel_windows_benchmark.py",
+      "sha": "7648d8afae299031ef835044ad8788535937dad2"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1D_BUILD_EVIDENCE_MATRIX_V1.json",
+      "sha": "630a6c224b1a87c102aff0d41710e67543b10215"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1E_SHARED_WINDOWS_SUPERVISOR_20261228.md",
+      "sha": "efb0425faaed2fb893185d54af57c9876a18efa2"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1E_SHARED_WINDOWS_SUPERVISOR_V1.json",
+      "sha": "18a98650f07f3e0ffc69ca53b4a1a5c27792d909"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1_OWNER_LOCAL_PROVENANCE_V1.json",
+      "sha": "5bdd2a06397e312d7f14aeb3acb6e0466c416aff"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A_OWNER_LOCAL_ACCEPTANCE_20261228.md",
+      "sha": "8d97a61f2399baa4ae13ce5d2a10e11a16fb7943"
+    },
+    {
+      "path": "docs/WINDOWS_OWNER_EXECUTION_READINESS.md",
+      "sha": "6827f35cebdec4c9a3c47fd5be3690e5972bb67b"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1F_INDEPENDENT_ACCEPTANCE_PLAN_20261229.md",
+      "sha": "1d5f948cb2e6ae741c0663062585b95f2830e981"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1F_INDEPENDENT_ACCEPTANCE_PLAN_V1.json",
+      "sha": "b64b0145d08817164523949ae86a61be09786f8d"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1G_PACKAGE_ROUTE_DECISION_20261229.md",
+      "sha": "7abd4e8ebf43c646e636927fa3b65d28a7837284"
+    },
+    {
+      "path": "scripts/diary_aiv_metadata_rehearsal.py",
+      "sha": "e63fc0f602b8d0077f68ffe8e7ffe696caabe045"
+    },
+    {
+      "path": "scripts/lantmateriet_bounded_readonly_download.py",
+      "sha": "7220e27e4125589784c903e60551f15c384ac0c7"
+    },
+    {
+      "path": "scripts/lantmateriet_stac_coverage_audit.py",
+      "sha": "5c2595e4cba625188d45f8667ac17b20f1100fd4"
+    },
+    {
+      "path": "scripts/validate_lantmateriet_fastighetsindelning_gpkg.py",
+      "sha": "5548400e365241a0d5dcd9303c436c44520418c0"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1G2B4B3A1_UCRT64_SNAPSHOT_ROUTE_REVIEW_20261229.md",
+      "sha": "8193a75a417b27a2e6b96633bf423274e8d4d85f"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1G2B4B3A_UCRT64_DEPENDENCY_METADATA_20261229.md",
+      "sha": "ef40e76c8497715283f757829633ec7d3a28e555"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1G1_PACKAGE_SCOPE_SPEC_V1.json",
+      "sha": "795512ffd63e9082661aaf95e9324a5a2194417e"
+    }
+  ],
+  "catalog_context": {
+    "consumed_url_slots": 18,
+    "observed_catalog_identities": 14,
+    "name_nodes": 18,
+    "declared_edges": 29,
+    "unresolved_names": [
+      "cc-libs",
+      "gettext-runtime",
+      "zlib",
+      "zstd"
+    ],
+    "not_a_verified_index": true
+  },
+  "field_roster": {
+    "packet": [
+      "schema_version",
+      "fixture_scope",
+      "snapshot",
+      "trust_claims",
+      "index_claims",
+      "package_claims",
+      "dependency_edges",
+      "roots",
+      "policy",
+      "witness_observations",
+      "transport_plan"
+    ],
+    "snapshot": [
+      "snapshot_id",
+      "channel",
+      "repository",
+      "architecture",
+      "immutable_identity_kind",
+      "immutable_identity_value",
+      "observed_at_utc_epoch",
+      "object_roster"
+    ],
+    "object": [
+      "object_id",
+      "snapshot_id",
+      "object_role",
+      "exact_name",
+      "claimed_size_bytes",
+      "claimed_sha256",
+      "signature_object_id"
+    ],
+    "trust_claim": [
+      "trust_policy_id",
+      "signer_full_fingerprint",
+      "anchor_reference",
+      "valid_from_utc_epoch",
+      "valid_until_utc_epoch",
+      "revocation_status"
+    ],
+    "index_claim": [
+      "index_object_id",
+      "snapshot_id",
+      "claimed_sha256",
+      "signature_object_id",
+      "signer_full_fingerprint",
+      "entry_ids"
+    ],
+    "package_claim": [
+      "entry_id",
+      "snapshot_id",
+      "index_object_id",
+      "name",
+      "epoch",
+      "upstream_version",
+      "pkgrel",
+      "architecture",
+      "archive_object_id",
+      "claimed_sha256",
+      "signature_object_id",
+      "source_identity",
+      "provides",
+      "conflicts",
+      "replaces",
+      "dependency_specs"
+    ],
+    "dependency_spec": [
+      "edge_id",
+      "from_entry_id",
+      "raw_spec",
+      "dependency_kind",
+      "target_name",
+      "relation",
+      "version_constraint"
+    ],
+    "resolved_edge": [
+      "edge_id",
+      "from_entry_id",
+      "target_entry_id",
+      "resolution_kind",
+      "raw_spec",
+      "selected_provider",
+      "rejected_candidates",
+      "version_semantics_reference",
+      "resolution_witness_id"
+    ],
+    "witness": [
+      "witness_id",
+      "fixture_scope",
+      "role",
+      "subject_object_id",
+      "snapshot_id",
+      "bound_sha256",
+      "signer_full_fingerprint",
+      "policy_id",
+      "observation_kind",
+      "result",
+      "observed_at_utc_epoch"
+    ],
+    "transport_plan": [
+      "exact_object_roster",
+      "allowed_destinations",
+      "max_requests",
+      "hard_wire_cap_bytes",
+      "body_cap_bytes",
+      "deadline_ms",
+      "disk_cap_bytes",
+      "process_cap",
+      "kill_reap_cleanup_budget_ms",
+      "cost_cap_minor_units",
+      "grant_id",
+      "grant_expiry_utc_epoch"
+    ]
+  },
+  "record_rules": {
+    "strict_exact_keys": true,
+    "reject_duplicate_keys": true,
+    "strict_types": true,
+    "fixture_namespace": "synthetic_only.invalid",
+    "raw_dependency_specs_preserved": true,
+    "version_comparison": "separately witnessed exact resolver semantics, no lexical or ad hoc substitute",
+    "dependency_kinds": [
+      "runtime",
+      "optional",
+      "build",
+      "source"
+    ],
+    "selected_required_edge": "one qualifying target entry, same index snapshot, independent bound witness; ambiguous HOLD",
+    "positive_result": "synthetic evidence consistency only; no actual promotion",
+    "separate_claims_from_witnesses": true,
+    "reviewer_builder_distinct": true,
+    "require_all_reachable_runtime_edges": true,
+    "exact_root_roster": true,
+    "actual_signature_verifier_selected": null
+  },
+  "synthetic_validator_design_limits": {
+    "packet_bytes": 65536,
+    "max_depth": 12,
+    "max_records": 128,
+    "max_packages": 32,
+    "max_edges": 128,
+    "max_string_utf8_bytes": 512,
+    "terminal_decision": "HOLD",
+    "note": "proposed synthetic JSON parser limits only, not live transport/archive limits; reject rather than truncate; count records across packet"
+  },
+  "evidence_gates": [
+    {
+      "id": "G0",
+      "state": "CLAIMED_METADATA",
+      "requires": [],
+      "required_evidence": [
+        "strict_schema",
+        "bounded_parse",
+        "literal_fixture_scope",
+        "unique_ids",
+        "claims_only"
+      ],
+      "not_implied": [
+        "authenticity",
+        "closure",
+        "permission"
+      ]
+    },
+    {
+      "id": "G1",
+      "state": "VERIFIED_INDEX",
+      "requires": [
+        "G0"
+      ],
+      "required_evidence": [
+        "immutable_snapshot_binding",
+        "observed_index_bytes_digest",
+        "independent_trust_anchor_review",
+        "signature_coverage_and_signer_binding",
+        "validity_and_revocation_at_relevant_time",
+        "index_entry_membership"
+      ],
+      "not_implied": [
+        "verified_package",
+        "closure",
+        "permission"
+      ]
+    },
+    {
+      "id": "G2",
+      "state": "VERIFIED_PACKAGE",
+      "requires": [
+        "G1"
+      ],
+      "required_evidence": [
+        "exact_index_entry",
+        "archive_identity_and_observed_bytes_digest",
+        "signature_coverage_and_signer_binding",
+        "same_snapshot",
+        "source_identity_claim_separate"
+      ],
+      "not_implied": [
+        "source_provenance",
+        "closure",
+        "permission"
+      ]
+    },
+    {
+      "id": "G3",
+      "state": "RESOLVED_GRAPH",
+      "requires": [
+        "G1",
+        "G2"
+      ],
+      "required_evidence": [
+        "all_selected_packages_G2",
+        "root_roster_complete",
+        "every_required_edge_exactly_once",
+        "provider_evidence",
+        "version_semantics_witness",
+        "conflicts_checked",
+        "unreachable_extras_rejected",
+        "all_reachable_required_dependencies_closed"
+      ],
+      "not_implied": [
+        "build_closure",
+        "actual_loaded_modules",
+        "permission"
+      ]
+    },
+    {
+      "id": "G4",
+      "state": "QUALIFIED_BUILD",
+      "requires": [
+        "G3"
+      ],
+      "required_evidence": [
+        "separate_source_build_closure",
+        "qualified_environment_sdk",
+        "independent_builder_and_reviewer",
+        "distribution_security_license_review",
+        "actual_source_to_binary_evidence",
+        "separate_build_grant"
+      ],
+      "not_implied": [
+        "owner_runtime",
+        "permission"
+      ]
+    },
+    {
+      "id": "G5",
+      "state": "QUALIFIED_RUNTIME",
+      "requires": [
+        "G4"
+      ],
+      "required_evidence": [
+        "actual_loaded_module_closure",
+        "OS_AV_policy",
+        "independent_runtime_witness",
+        "hard_deadline_egress_cleanup_enforcement",
+        "separate_runtime_grant"
+      ],
+      "not_implied": [
+        "publication",
+        "permission"
+      ]
+    }
+  ],
+  "transport": {
+    "exact_object_roster": null,
+    "allowed_destinations": null,
+    "max_requests": null,
+    "hard_wire_cap_bytes": null,
+    "body_cap_bytes": null,
+    "deadline_ms": null,
+    "disk_cap_bytes": null,
+    "process_cap": null,
+    "kill_reap_cleanup_budget_ms": null,
+    "cost_cap_minor_units": null,
+    "grant_id": null,
+    "grant_expiry_utc_epoch": null
+  },
+  "actual_evidence": {
+    "index_verified": false,
+    "package_verified": false,
+    "graph_resolved": false,
+    "build_qualified": false,
+    "runtime_qualified": false,
+    "authenticated_provenance": false,
+    "custody_verified": false
+  },
+  "actual_selected": {
+    "source_tree": null,
+    "runtime": null,
+    "toolchain": null,
+    "sdk": null,
+    "immutable_build_environment": null,
+    "distribution_channel": null,
+    "publisher": null,
+    "signature_policy": null,
+    "package_sha256": null,
+    "independent_builder": null,
+    "independent_reviewer": null,
+    "phase_plan": null,
+    "grant": null,
+    "kill_reap_cleanup_budget_ms": null,
+    "hard_wire_cap_bytes": null,
+    "execution_budget": null
+  },
+  "permissions": {
+    "build": false,
+    "download": false,
+    "install": false,
+    "owner_execution": false,
+    "external_review": false,
+    "provider_access": false,
+    "private_data": false,
+    "publication": false,
+    "actual_external_metadata": false,
+    "live_acquisition": false,
+    "signature_verification": false
+  },
+  "test_plan": [
+    {
+      "id": "P01",
+      "case": "synthetic complete unique direct graph",
+      "expected": "SYNTHETIC_G3_PASS"
+    },
+    {
+      "id": "P02",
+      "case": "synthetic unique explicit provider and verified version-semantics witness",
+      "expected": "SYNTHETIC_G3_PASS"
+    },
+    {
+      "id": "P03",
+      "case": "synthetic cycle with complete reachable closure (visited-set, no recursion loop)",
+      "expected": "SYNTHETIC_G3_PASS"
+    },
+    {
+      "id": "N01",
+      "case": "duplicate JSON keys, unknown fields, wrong type including bool-as-int",
+      "expected": "HOLD_SCHEMA"
+    },
+    {
+      "id": "N02",
+      "case": "oversized/deep input or object/edge limits",
+      "expected": "HOLD_LIMIT"
+    },
+    {
+      "id": "N03",
+      "case": "mixed snapshot or wrong repo/channel/architecture",
+      "expected": "HOLD_SNAPSHOT"
+    },
+    {
+      "id": "N04",
+      "case": "missing index bytes/digest/coverage or subject binding",
+      "expected": "HOLD_INDEX"
+    },
+    {
+      "id": "N05",
+      "case": "unknown/stale/revoked key or unverified independent anchor",
+      "expected": "HOLD_TRUST"
+    },
+    {
+      "id": "N06",
+      "case": "archive digest/signature mismatch or index membership absent",
+      "expected": "HOLD_PACKAGE"
+    },
+    {
+      "id": "N07",
+      "case": "unknown provider (cc-libs-shaped synthetic lead)",
+      "expected": "HOLD_PROVIDER"
+    },
+    {
+      "id": "N08",
+      "case": "multiple qualifying providers, unspecified selection",
+      "expected": "HOLD_PROVIDER"
+    },
+    {
+      "id": "N09",
+      "case": "missing dependency, duplicate edge, dangling root or unreachable injected package",
+      "expected": "HOLD_GRAPH"
+    },
+    {
+      "id": "N10",
+      "case": "version constraint, epoch/pkgrel or comparison witness mismatch",
+      "expected": "HOLD_VERSION"
+    },
+    {
+      "id": "N11",
+      "case": "catalog version differs from Git recipe version (ISL-shaped synthetic fixture)",
+      "expected": "HOLD_IDENTITY"
+    },
+    {
+      "id": "N12",
+      "case": "provider conflict/replacement ambiguity",
+      "expected": "HOLD_PROVIDER"
+    },
+    {
+      "id": "N13",
+      "case": "optional/build/source dependency treated as silently resolved runtime dependency",
+      "expected": "HOLD_POLICY"
+    },
+    {
+      "id": "N14",
+      "case": "claimed metadata or self-attested flag promoted to actual verification",
+      "expected": "HOLD_EVIDENCE"
+    },
+    {
+      "id": "N15",
+      "case": "missing hard wire/deadline/disk/process/cleanup bounds or false/expired grant",
+      "expected": "HOLD_TRANSPORT"
+    },
+    {
+      "id": "N16",
+      "case": "same actor for independent builder/reviewer or runtime witness",
+      "expected": "HOLD_INDEPENDENCE"
+    },
+    {
+      "id": "N17",
+      "case": "real URL, actual source identity or request for live work in fixture",
+      "expected": "HOLD_SCOPE"
+    },
+    {
+      "id": "N18",
+      "case": "signature covers wrong object/digest or other snapshot",
+      "expected": "HOLD_TRUST"
+    },
+    {
+      "id": "N19",
+      "case": "valid complete synthetic evidence but attempts to set actual authority or promotion",
+      "expected": "HOLD_AUTHORITY"
+    }
+  ],
+  "decision": "HOLD",
+  "next": "4b.4b_synthetic_offline_validator_candidate_separate_pr"
+}
