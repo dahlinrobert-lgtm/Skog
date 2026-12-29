@@ -38,3 +38,7 @@ B01–B07 5 PARTIAL/2 MISSING, 4a.1f sex UNKNOWN/åtta NOT_RUN; 4a.1g1 valfält 
 ## 5. Dokumentkontroll och publicering
 
 41/41 exact Git pins match, 7 evidence rows 5 PARTIAL/2 MISSING; all selected null/permission false, six P UNKNOWN/eight gate NOT_RUN; oförändrade 4096/144-byte fixtures. Kontroll av roster: sex unika ej tidigare använda primära URL:er, fyra UCRT64 package-hypoteser och två dokumenthypoteser; inga actual external reads. 23 observerade öppna PR sets state/head/updated/filnamn; nio äldre central-only REVIEW, inga aktuella observerade målöverlapp; census ej atomärt lås, ej auktoritativt komplett. Inkorg tidigare UTKAST/README, noll observerade exact-title open issues. Hela tidigare main bevaras med unik additiv AI_HANDOVER-sektion. Inga runtime/build tests eller auto-merge.
+
+### Publication HOLD
+
+Omedelbar preflight före PR-creation fann ny aktiv [#2665](https://github.com/dahlinrobert-lgtm/Skog/pull/2665) med AI_HANDOVER-overlap; main oförändrad, 24 observerade öppna PR. Kandidatbranch redan sparad och två filåterläsningar matchade före denna HOLD. Ingen PR öppnad; inga main-skrivningar eller nya externa läsningar. Efter #2665 terminal, fresh main/preflight, återanvänd dokumentär roster och unik handover-append på färsk main. Ingen auto-merge.
