@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "scope": "D1.4e documentary design only",
+  "evidence_main": "3d0d4676665633ca639b2c5f6928e8e76deeadd1",
+  "evidence_pins": [
+    {
+      "path": "docs/LANSSTYRELSEN_DIARY_DELTA_D1_4D_2026-12-29.md",
+      "blob": "5a6bc364ef3d31474dd780afc7ba16589e1f514c"
+    },
+    {
+      "path": "docs/LANSSTYRELSEN_DIARY_DELTA_D1_4C_2026-12-29.md",
+      "blob": "88e198ace77085a4ef96315f389bd42e15b88c48"
+    },
+    {
+      "path": "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P03C_20261228.md",
+      "blob": "81cb45ee3204938613b37e2f14d50d1141a7a874"
+    },
+    {
+      "path": "docs/SKOGSSIKT_STORAGE_ROLE_AND_CUSTODY_PLAN_20261227.md",
+      "blob": "8247f8d0e390d1a8b506ef774bd8babe0a87f56c"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_5C_RECOVERY_GATE_REVIEW_20261227.md",
+      "blob": "684b151d6b413f78297334a91469d7e062f68069"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_5_RECOVERY_GATES_V1.json",
+      "blob": "ea17fb25163a1df3c8e8f8411404931bb2bc16fd"
+    },
+    {
+      "path": "docs/GOOGLE_DRIVE_GD9_3B_CONNECTOR_CONTROL_REVIEW_20261227.md",
+      "blob": "cde0bcf2940b87281afa2ba7d73ae49a8889519f"
+    },
+    {
+      "path": "docs/PM027_REWETTING_CUSTODY_SCOPE_FEASIBILITY_20261218.md",
+      "blob": "032fb136f2714c712a5e4f00f213531312950bcc"
+    },
+    {
+      "path": "docs/PM027_REWETTING_CUSTODY_RETAIL_OWNER_RUNBOOK_20261218.md",
+      "blob": "c11ac83d1b96b7d3d2fcfdd40610bcc80d50638c"
+    },
+    {
+      "path": "docs/PM027_REWETTING_CUSTODY_ACK_LINEAGE_REHEARSAL_20261218.md",
+      "blob": "57b4d20f2fe6ffd6fd493667b6553955c8e8ac2c"
+    },
+    {
+      "path": "docs/PM027_REWETTING_CUSTODY_GENERATION_REHEARSAL_20261218.md",
+      "blob": "7461d7b5f126f9ba00e2510075a20a1623c25cb8"
+    }
+  ],
+  "gate_register": "docs/SKOGSSIKT_GD9_5_RECOVERY_GATES_V1.json",
+  "route_selection": null,
+  "verified_independent_routes": 0,
+  "recurring_cost": null,
+  "authority": {
+    "real_data": false,
+    "provider_request": false,
+    "private_storage": false,
+    "restore": false,
+    "cleanup": false,
+    "publication": false,
+    "workflow_activation": false,
+    "new_cost": false
+  },
+  "routes": [
+    {
+      "id": "private_pc",
+      "role": "owner-local/offline test",
+      "blocker": "same host/admin/restore domain not independent; owner device unavailable",
+      "status": "HOLD",
+      "qualified": false
+    },
+    {
+      "id": "onedrive",
+      "role": "existing source-specific archive/manual reserve",
+      "blocker": "current custody, atomic version readback, admin independence unknown",
+      "status": "HOLD",
+      "qualified": false
+    },
+    {
+      "id": "google_drive",
+      "role": "approved synthetic workspace only",
+      "blocker": "hard bounds and atomic version identity unresolved; independence unverified",
+      "status": "HOLD",
+      "qualified": false
+    },
+    {
+      "id": "azure",
+      "role": "conditional documentary candidate for future machine-accessible witness",
+      "blocker": "effective access, independent admin/restore domain, locked retention, costs and source-purpose grant unresolved",
+      "status": "HOLD",
+      "qualified": false
+    },
+    {
+      "id": "github",
+      "role": "code/docs and approved synthetic pins",
+      "blocker": "Git history/metadata alone does not establish protected current monotonic authority",
+      "status": "HOLD",
+      "qualified": false
+    },
+    {
+      "id": "cross_environment",
+      "role": "possible independent control domain if demonstrated",
+      "blocker": "actual independence, route, credentials, cost and retention unverified",
+      "status": "HOLD",
+      "qualified": false
+    }
+  ],
+  "mapping": {
+    "required_keys": [
+      "archive_anchor",
+      "catalog_digest",
+      "generation_id",
+      "artifact_role",
+      "artifact_relative_identity",
+      "artifact_bytes",
+      "artifact_sha256",
+      "record_or_member_selector",
+      "source_scope",
+      "coverage_receipt",
+      "full_scoped_target_and_use_key",
+      "copy_lane",
+      "privacy_generation",
+      "graph_vector_digest",
+      "decision_receipt",
+      "payload_sha256",
+      "payload_bytes",
+      "derivation_receipt"
+    ],
+    "positive_lanes": [
+      "normalized",
+      "index",
+      "derived",
+      "cache",
+      "export",
+      "backup"
+    ],
+    "denied_lanes": [
+      "raw",
+      "log"
+    ],
+    "unmapped": "HOLD",
+    "real_mapping_verified": false
+  },
+  "checkpoint": {
+    "design_states": [
+      "UNENROLLED_HOLD",
+      "CONFIRMED",
+      "PENDING_HOLD",
+      "LOST_OR_DIVERGENT_HOLD"
+    ],
+    "durable_independent_store_verified": false,
+    "auto_enroll": false,
+    "auto_adopt": false,
+    "auto_retry": false,
+    "auto_reset": false,
+    "physical_delete": false
+  },
+  "next": "D1.4e.1: assess exact reusable PM027 fixture seams; one bounded restart/loss and exact mapping rehearsal if not already covered; otherwise consolidate D1.5 with HOLD"
+}
