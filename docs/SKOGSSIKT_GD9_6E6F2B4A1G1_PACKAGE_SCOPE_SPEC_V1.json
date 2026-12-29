@@ -1,0 +1,761 @@
+{
+  "schema_version": "skogssikt_gd9_package_scope_spec_v1",
+  "task_id": "GD9.6e6f.2b.4a.1g1",
+  "reference_commit": "d2154ce5dae2524bc4c54cbb4a286c76ba1e47fc",
+  "reference_root_tree": "9648ea4a25a4a52ba0998dd7f5eadd4c5132dbcd",
+  "reference_scripts_tree": "b172ea314c060cc5b21f3cda0809f6505f462d8b",
+  "scope": "documentary_seed_and_boundary_only",
+  "references": [
+    {
+      "path": "tests/test_sentinel_reference_laser_ftps_documentary_gate.py",
+      "sha": "3f3e8cb881cb3baea140d98400574d4951771ea6"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c",
+      "sha": "ee151718cf488161fd6b1350a4a3c1ab7ae43e4d"
+    },
+    {
+      "path": "scripts/.gitattributes",
+      "sha": "cb08b851f0cd73181052616becfaa0d50e3dc4f4"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_evidence_contract.py",
+      "sha": "1770a0aa2118381d9aa77e8c2bef2ad0773eab5b"
+    },
+    {
+      "path": "scripts/test_inventory_owner_status_fixture.ps1",
+      "sha": "6268871a3fd49ff6b9bb2aa2918ef2fab6b41423"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_pe_dependency_contract.py",
+      "sha": "66327f923fa7936f12177f33c07b92fd90703a18"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_build_origin_contract.py",
+      "sha": "109b82a54ee12332640df39007652532084791cf"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_linux_namespace_fixture.py",
+      "sha": "f06c135f47ef43b562fa0eab66d15a08278b1318"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c",
+      "sha": "48f415e34ed5fe94ca2f6bfca3a57cf2e20a5c3a"
+    },
+    {
+      "path": "scripts/diary_aiv_https_custody_rehearsal.py",
+      "sha": "d5799b633dbee337b4ed4e93c35e43bd26f35ef9"
+    },
+    {
+      "path": "scripts/source_acquisition_https_rehearsal.py",
+      "sha": "3f2c71d5c9edec41da399e6e12b15c984c55fb9f"
+    },
+    {
+      "path": "scripts/source_acquisition_metadata_mappers.py",
+      "sha": "dab61272de988bb23a5b5102a88655f2b9ccc00b"
+    },
+    {
+      "path": "scripts/source_acquisition_policy_rehearsal.py",
+      "sha": "1d72652215f4d8b14282522f58e25912b6bcfa63"
+    },
+    {
+      "path": "tests/test_source_acquisition_https_rehearsal.py",
+      "sha": "bd4572e40ce11cea112f28be2c3503894f7b0fcb"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_https_transport.py",
+      "sha": "713e53e36c4e1c53bb3a786526bc79d23d02e35d"
+    },
+    {
+      "path": "scripts/diary_aiv_metadata_transport_rehearsal.py",
+      "sha": "d4b1f4269f3bdbfd175ab55142f70fb6ceee1d0e"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4_NATIVE_METHOD_QUALIFICATION_20261228.md",
+      "sha": "42b3008424027bcb1ce3a25e75b4f4007d529cac"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_file_contract.c",
+      "sha": "62ae3eed37a75c71d44fcc4e549e5e3ed11253ed"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+      "sha": "a61647e1e3b667f217847a519e765a0570b3b401"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_job_fixture.c",
+      "sha": "994504e9d53f0e12e7a4f2f50a0be2cfe1a29607"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_reader_job_composition.c",
+      "sha": "a1d9c42332ded0d236f215138423758e914c3281"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_path_fixture.c",
+      "sha": "2eb80887c4aef47fdf736b2362afce8cab1ac96e"
+    },
+    {
+      "path": "scripts/source_acquisition_transport_rehearsal.py",
+      "sha": "37fe1cab0df3b8122dca681f5804db277b46865c"
+    },
+    {
+      "path": "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P0_20261228.md",
+      "sha": "ced238acf22050af207a9fff82fa832f114247b4"
+    },
+    {
+      "path": ".github/workflows/sentinel-reference-eligibility.yml",
+      "sha": "8c17a4312b5fd0889d0f230f492680fb55f78e49"
+    },
+    {
+      "path": "scripts/ci_sentinel_windows_route.py",
+      "sha": "111467d8419ff6111afabb4e41e37acc56a0a895"
+    },
+    {
+      "path": "tests/test_ci_sentinel_windows_route.py",
+      "sha": "11603c987c794c78946a432a379732548e3a3567"
+    },
+    {
+      "path": "scripts/ci_sentinel_windows_benchmark.py",
+      "sha": "7648d8afae299031ef835044ad8788535937dad2"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1D_BUILD_EVIDENCE_MATRIX_V1.json",
+      "sha": "630a6c224b1a87c102aff0d41710e67543b10215"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1E_SHARED_WINDOWS_SUPERVISOR_20261228.md",
+      "sha": "efb0425faaed2fb893185d54af57c9876a18efa2"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1E_SHARED_WINDOWS_SUPERVISOR_V1.json",
+      "sha": "18a98650f07f3e0ffc69ca53b4a1a5c27792d909"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1_OWNER_LOCAL_PROVENANCE_V1.json",
+      "sha": "5bdd2a06397e312d7f14aeb3acb6e0466c416aff"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A_OWNER_LOCAL_ACCEPTANCE_20261228.md",
+      "sha": "8d97a61f2399baa4ae13ce5d2a10e11a16fb7943"
+    },
+    {
+      "path": "docs/WINDOWS_OWNER_EXECUTION_READINESS.md",
+      "sha": "6827f35cebdec4c9a3c47fd5be3690e5972bb67b"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1F_INDEPENDENT_ACCEPTANCE_PLAN_20261229.md",
+      "sha": "1d5f948cb2e6ae741c0663062585b95f2830e981"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1F_INDEPENDENT_ACCEPTANCE_PLAN_V1.json",
+      "sha": "b64b0145d08817164523949ae86a61be09786f8d"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1G_PACKAGE_ROUTE_DECISION_20261229.md",
+      "sha": "7abd4e8ebf43c646e636927fa3b65d28a7837284"
+    },
+    {
+      "path": "scripts/diary_aiv_metadata_rehearsal.py",
+      "sha": "e63fc0f602b8d0077f68ffe8e7ffe696caabe045"
+    },
+    {
+      "path": "scripts/lantmateriet_bounded_readonly_download.py",
+      "sha": "7220e27e4125589784c903e60551f15c384ac0c7"
+    },
+    {
+      "path": "scripts/lantmateriet_stac_coverage_audit.py",
+      "sha": "5c2595e4cba625188d45f8667ac17b20f1100fd4"
+    },
+    {
+      "path": "scripts/validate_lantmateriet_fastighetsindelning_gpkg.py",
+      "sha": "5548400e365241a0d5dcd9303c436c44520418c0"
+    }
+  ],
+  "script_tree_roster": [
+    {
+      "path": "scripts/.gitattributes",
+      "git_blob": "cb08b851f0cd73181052616becfaa0d50e3dc4f4",
+      "mode": "100644",
+      "git_object_bytes": 4297,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/ci_sentinel_windows_benchmark.py",
+      "git_blob": "7648d8afae299031ef835044ad8788535937dad2",
+      "mode": "100644",
+      "git_object_bytes": 11143,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/ci_sentinel_windows_route.py",
+      "git_blob": "111467d8419ff6111afabb4e41e37acc56a0a895",
+      "mode": "100644",
+      "git_object_bytes": 9689,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/diary_aiv_https_custody_rehearsal.py",
+      "git_blob": "d5799b633dbee337b4ed4e93c35e43bd26f35ef9",
+      "mode": "100644",
+      "git_object_bytes": 11036,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/diary_aiv_metadata_rehearsal.py",
+      "git_blob": "e63fc0f602b8d0077f68ffe8e7ffe696caabe045",
+      "mode": "100644",
+      "git_object_bytes": 9227,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/diary_aiv_metadata_transport_rehearsal.py",
+      "git_blob": "d4b1f4269f3bdbfd175ab55142f70fb6ceee1d0e",
+      "mode": "100644",
+      "git_object_bytes": 11454,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/lantmateriet_bounded_readonly_download.py",
+      "git_blob": "7220e27e4125589784c903e60551f15c384ac0c7",
+      "mode": "100644",
+      "git_object_bytes": 13293,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/lantmateriet_stac_coverage_audit.py",
+      "git_blob": "5c2595e4cba625188d45f8667ac17b20f1100fd4",
+      "mode": "100644",
+      "git_object_bytes": 3466,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_https_transport.py",
+      "git_blob": "713e53e36c4e1c53bb3a786526bc79d23d02e35d",
+      "mode": "100644",
+      "git_object_bytes": 7513,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_linux_namespace_fixture.py",
+      "git_blob": "f06c135f47ef43b562fa0eab66d15a08278b1318",
+      "mode": "100644",
+      "git_object_bytes": 9474,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c",
+      "git_blob": "48f415e34ed5fe94ca2f6bfca3a57cf2e20a5c3a",
+      "mode": "100644",
+      "git_object_bytes": 28682,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_build_origin_contract.py",
+      "git_blob": "109b82a54ee12332640df39007652532084791cf",
+      "mode": "100644",
+      "git_object_bytes": 5439,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_evidence_contract.py",
+      "git_blob": "1770a0aa2118381d9aa77e8c2bef2ad0773eab5b",
+      "mode": "100644",
+      "git_object_bytes": 5842,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_file_contract.c",
+      "git_blob": "62ae3eed37a75c71d44fcc4e549e5e3ed11253ed",
+      "mode": "100644",
+      "git_object_bytes": 5945,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c",
+      "git_blob": "ee151718cf488161fd6b1350a4a3c1ab7ae43e4d",
+      "mode": "100644",
+      "git_object_bytes": 11793,
+      "role": "native_fixture_seed"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_job_fixture.c",
+      "git_blob": "994504e9d53f0e12e7a4f2f50a0be2cfe1a29607",
+      "mode": "100644",
+      "git_object_bytes": 12550,
+      "role": "native_fixture_seed"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_path_fixture.c",
+      "git_blob": "2eb80887c4aef47fdf736b2362afce8cab1ac96e",
+      "mode": "100644",
+      "git_object_bytes": 9228,
+      "role": "native_fixture_seed"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_pe_dependency_contract.py",
+      "git_blob": "66327f923fa7936f12177f33c07b92fd90703a18",
+      "mode": "100644",
+      "git_object_bytes": 7612,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+      "git_blob": "a61647e1e3b667f217847a519e765a0570b3b401",
+      "mode": "100644",
+      "git_object_bytes": 7747,
+      "role": "native_fixture_seed"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_reader_job_composition.c",
+      "git_blob": "a1d9c42332ded0d236f215138423758e914c3281",
+      "mode": "100644",
+      "git_object_bytes": 613,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/source_acquisition_https_rehearsal.py",
+      "git_blob": "3f2c71d5c9edec41da399e6e12b15c984c55fb9f",
+      "mode": "100644",
+      "git_object_bytes": 12148,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/source_acquisition_metadata_mappers.py",
+      "git_blob": "dab61272de988bb23a5b5102a88655f2b9ccc00b",
+      "mode": "100644",
+      "git_object_bytes": 12573,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/source_acquisition_policy_rehearsal.py",
+      "git_blob": "1d72652215f4d8b14282522f58e25912b6bcfa63",
+      "mode": "100644",
+      "git_object_bytes": 9299,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/source_acquisition_transport_rehearsal.py",
+      "git_blob": "37fe1cab0df3b8122dca681f5804db277b46865c",
+      "mode": "100644",
+      "git_object_bytes": 7887,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/test_inventory_owner_status_fixture.ps1",
+      "git_blob": "6268871a3fd49ff6b9bb2aa2918ef2fab6b41423",
+      "mode": "100644",
+      "git_object_bytes": 21840,
+      "role": "reference_only"
+    },
+    {
+      "path": "scripts/validate_lantmateriet_fastighetsindelning_gpkg.py",
+      "git_blob": "5548400e365241a0d5dcd9303c436c44520418c0",
+      "mode": "100644",
+      "git_object_bytes": 10640,
+      "role": "reference_only"
+    }
+  ],
+  "native_seed": {
+    "root": "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c",
+    "local_includes": [
+      "scripts/sentinel_reference_laser_windows_path_fixture.c",
+      "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+      "scripts/sentinel_reference_laser_windows_job_fixture.c"
+    ],
+    "historical_fixture_variant": 0,
+    "recipe_reference": "ordinary",
+    "selected_executable": null,
+    "selected_recipe": null,
+    "actual_checkout_sha256": null
+  },
+  "static_edges": [
+    {
+      "from": "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c",
+      "to": "scripts/sentinel_reference_laser_windows_path_fixture.c",
+      "kind": "quoted_include",
+      "disposition": "seed_only"
+    },
+    {
+      "from": "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c",
+      "to": "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+      "kind": "quoted_include",
+      "disposition": "seed_only"
+    },
+    {
+      "from": "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c",
+      "to": "scripts/sentinel_reference_laser_windows_job_fixture.c",
+      "kind": "quoted_include",
+      "disposition": "seed_only"
+    },
+    {
+      "from": "scripts/source_acquisition_https_rehearsal.py",
+      "to": "scripts/diary_aiv_https_custody_rehearsal.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    },
+    {
+      "from": "scripts/source_acquisition_https_rehearsal.py",
+      "to": "scripts/diary_aiv_metadata_transport_rehearsal.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    },
+    {
+      "from": "scripts/source_acquisition_https_rehearsal.py",
+      "to": "scripts/source_acquisition_metadata_mappers.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    },
+    {
+      "from": "scripts/source_acquisition_https_rehearsal.py",
+      "to": "scripts/source_acquisition_transport_rehearsal.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    },
+    {
+      "from": "scripts/source_acquisition_https_rehearsal.py",
+      "to": "scripts/source_acquisition_policy_rehearsal.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    },
+    {
+      "from": "scripts/diary_aiv_https_custody_rehearsal.py",
+      "to": "scripts/diary_aiv_metadata_rehearsal.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    },
+    {
+      "from": "scripts/diary_aiv_metadata_transport_rehearsal.py",
+      "to": "scripts/diary_aiv_metadata_rehearsal.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    },
+    {
+      "from": "scripts/source_acquisition_transport_rehearsal.py",
+      "to": "scripts/diary_aiv_metadata_transport_rehearsal.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    },
+    {
+      "from": "scripts/source_acquisition_transport_rehearsal.py",
+      "to": "scripts/source_acquisition_metadata_mappers.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    },
+    {
+      "from": "scripts/source_acquisition_metadata_mappers.py",
+      "to": "scripts/source_acquisition_policy_rehearsal.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    },
+    {
+      "from": "scripts/source_acquisition_metadata_mappers.py",
+      "to": "scripts/lantmateriet_bounded_readonly_download.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    },
+    {
+      "from": "scripts/lantmateriet_bounded_readonly_download.py",
+      "to": "scripts/lantmateriet_stac_coverage_audit.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    },
+    {
+      "from": "scripts/lantmateriet_bounded_readonly_download.py",
+      "to": "scripts/validate_lantmateriet_fastighetsindelning_gpkg.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    },
+    {
+      "from": "scripts/sentinel_reference_laser_windows_build_origin_contract.py",
+      "to": "scripts/sentinel_reference_laser_windows_pe_dependency_contract.py",
+      "kind": "python_import",
+      "disposition": "reference_only"
+    }
+  ],
+  "components": [
+    {
+      "id": "C01",
+      "purpose": "native fixed owned file and metadata identity",
+      "status": "existing_fixture_seed",
+      "reference_paths": [
+        "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c",
+        "scripts/sentinel_reference_laser_windows_path_fixture.c",
+        "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+        "scripts/sentinel_reference_laser_windows_job_fixture.c"
+      ],
+      "requirements": [
+        "S01",
+        "S10"
+      ],
+      "implementation_pin": null,
+      "package_member": false
+    },
+    {
+      "id": "C02",
+      "purpose": "native one-shot lease + Job and bounded cancellation",
+      "status": "binding_missing",
+      "reference_paths": [
+        "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+        "scripts/sentinel_reference_laser_windows_job_fixture.c"
+      ],
+      "requirements": [
+        "S02",
+        "S03",
+        "S06",
+        "S09"
+      ],
+      "implementation_pin": null,
+      "package_member": false
+    },
+    {
+      "id": "C03",
+      "purpose": "common bounded HTTP plaintext / internal IPC framing",
+      "status": "binding_missing",
+      "reference_paths": [
+        "scripts/diary_aiv_https_custody_rehearsal.py",
+        "scripts/diary_aiv_metadata_transport_rehearsal.py",
+        "scripts/source_acquisition_https_rehearsal.py"
+      ],
+      "requirements": [
+        "S04",
+        "S05"
+      ],
+      "implementation_pin": null,
+      "package_member": false
+    },
+    {
+      "id": "C04",
+      "purpose": "source policy and exact phase mappers, synthetic only",
+      "status": "boundary_missing",
+      "reference_paths": [
+        "scripts/source_acquisition_metadata_mappers.py",
+        "scripts/source_acquisition_policy_rehearsal.py",
+        "scripts/source_acquisition_transport_rehearsal.py"
+      ],
+      "requirements": [
+        "S07",
+        "S12"
+      ],
+      "implementation_pin": null,
+      "package_member": false
+    },
+    {
+      "id": "C05",
+      "purpose": "independently enforced isolation and no-egress",
+      "status": "binding_missing",
+      "reference_paths": [
+        "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c",
+        "scripts/sentinel_reference_laser_linux_namespace_fixture.py"
+      ],
+      "requirements": [
+        "S08"
+      ],
+      "implementation_pin": null,
+      "package_member": false
+    },
+    {
+      "id": "C06",
+      "purpose": "owned synthetic fixtures and independent receipt/witness",
+      "status": "binding_missing",
+      "reference_paths": [
+        "scripts/sentinel_reference_laser_windows_evidence_contract.py"
+      ],
+      "requirements": [
+        "S10",
+        "S11"
+      ],
+      "implementation_pin": null,
+      "package_member": false
+    },
+    {
+      "id": "C07",
+      "purpose": "build artifact identity, distribution and independent verifier",
+      "status": "qualification_missing",
+      "reference_paths": [
+        "scripts/sentinel_reference_laser_windows_build_origin_contract.py",
+        "scripts/sentinel_reference_laser_windows_pe_dependency_contract.py"
+      ],
+      "requirements": [
+        "S01",
+        "S12"
+      ],
+      "implementation_pin": null,
+      "package_member": false
+    }
+  ],
+  "excluded_runtime": [
+    "existing_live_downloader_and_archive_validator",
+    "posix_process_supervisor",
+    "arbitrary_executable_or_url",
+    "private_credentials_or_data",
+    "actual_source_network",
+    "archive_extraction",
+    "hosted_report_artifacts",
+    "unqualified_interpreter_or_runtime"
+  ],
+  "build_evidence": [
+    {
+      "id": "B01",
+      "inherited_status": "partial",
+      "actual_evidence": null,
+      "reviewer_disposition": "UNKNOWN"
+    },
+    {
+      "id": "B02",
+      "inherited_status": "partial",
+      "actual_evidence": null,
+      "reviewer_disposition": "UNKNOWN"
+    },
+    {
+      "id": "B03",
+      "inherited_status": "partial",
+      "actual_evidence": null,
+      "reviewer_disposition": "UNKNOWN"
+    },
+    {
+      "id": "B04",
+      "inherited_status": "partial",
+      "actual_evidence": null,
+      "reviewer_disposition": "UNKNOWN"
+    },
+    {
+      "id": "B05",
+      "inherited_status": "missing",
+      "actual_evidence": null,
+      "reviewer_disposition": "UNKNOWN"
+    },
+    {
+      "id": "B06",
+      "inherited_status": "missing",
+      "actual_evidence": null,
+      "reviewer_disposition": "UNKNOWN"
+    },
+    {
+      "id": "B07",
+      "inherited_status": "partial",
+      "actual_evidence": null,
+      "reviewer_disposition": "UNKNOWN"
+    }
+  ],
+  "preflight": [
+    {
+      "id": "P01",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "P02",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "P03",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "P04",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "P05",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "P06",
+      "status": "UNKNOWN"
+    }
+  ],
+  "observations": [
+    {
+      "status": "NOT_RUN"
+    },
+    {
+      "status": "NOT_RUN"
+    },
+    {
+      "status": "NOT_RUN"
+    },
+    {
+      "status": "NOT_RUN"
+    },
+    {
+      "status": "NOT_RUN"
+    },
+    {
+      "status": "NOT_RUN"
+    },
+    {
+      "status": "NOT_RUN"
+    },
+    {
+      "status": "NOT_RUN"
+    }
+  ],
+  "limits": {
+    "plaintext_http_header_bytes": 4096,
+    "internal_pipe_header_bytes": 4096,
+    "logical_body_bytes_per_response": 262144,
+    "logical_body_aggregate_bytes": 1048576,
+    "metadata_responses_max": 4,
+    "reject_sentinel_bytes_per_failing_reader": 1,
+    "native_existing_stdout_receipt_bytes": 1024,
+    "native_existing_stderr_bytes": 0,
+    "aggregate_sanitized_receipt_bytes": 4096,
+    "session_candidate_ms": 60000,
+    "kill_reap_cleanup_budget_ms": null,
+    "hard_wire_cap_bytes": null,
+    "allowed_live_requests": 0,
+    "authorized_owner_sessions": 0
+  },
+  "fixtures": [
+    {
+      "kind": "native_pattern",
+      "bytes": 4096,
+      "sha256": "8f04c27407f8082faf5e54b853caf7889a5fccca357e8f653799ab5a10d0d114"
+    },
+    {
+      "kind": "synthetic_zip",
+      "bytes": 144,
+      "sha256": "636eb0a4500eae642ac2e51f7dcf21cc5a600103cde2d3f351a66551fc01080a"
+    }
+  ],
+  "selected": {
+    "source_tree": null,
+    "runtime": null,
+    "toolchain": null,
+    "sdk": null,
+    "immutable_build_environment": null,
+    "distribution_channel": null,
+    "publisher": null,
+    "signature_policy": null,
+    "package_sha256": null,
+    "independent_builder": null,
+    "independent_reviewer": null,
+    "phase_plan": null,
+    "grant": null,
+    "kill_reap_cleanup_budget_ms": null,
+    "hard_wire_cap_bytes": null,
+    "execution_budget": null
+  },
+  "qualification_request": {
+    "stage": "4a.1g2",
+    "status": "UNAUTHORIZED",
+    "first_proposed_scope": "one disposable build-provenance qualification only after exact candidate and reviewer chosen",
+    "max_build_attempts": null,
+    "max_minutes": null,
+    "max_cost_sek": null,
+    "real_provider_requests": 0,
+    "private_files": 0,
+    "retries": 0,
+    "workflow_dispatch_authorized": false
+  },
+  "permission": {
+    "build": false,
+    "download": false,
+    "install": false,
+    "owner_execution": false,
+    "external_review": false,
+    "provider_access": false,
+    "private_data": false,
+    "publication": false
+  },
+  "decision": "HOLD"
+}
