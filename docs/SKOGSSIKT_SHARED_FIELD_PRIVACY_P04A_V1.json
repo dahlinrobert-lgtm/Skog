@@ -1,0 +1,701 @@
+{
+  "schema": 1,
+  "id": "P0.4a",
+  "base": "11e3f9adc9c20e0b9b7261c95b0ab03a2246d7ff",
+  "date": "2026-12-29",
+  "assessment": "documentary_qualitative_combination_candidates_only",
+  "pins": {
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P0_V1.json": "2431de407cc02862792fb3e2b3b86a6a7058191d",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P02A_20261228.md": "11be72fc69cfc949a4e1fa7f0d1eda2fc48518eb",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P02B_20261228.md": "f1999ee9e15cc8389ae9450e6773fe9269979fdc",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P02C_20261228.md": "cf602d8a06777c4784c4e8760b62577b429eb8a6",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P02C_V1.json": "38b83f48f1b81252b51e0d607d4f7982de909db7",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P03B_20261228.md": "7c3b40c7b5ec9be77753814fdd68ae8fd186650d",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P03C_20261228.md": "81cb45ee3204938613b37e2f14d50d1141a7a874",
+    "docs/LANSSTYRELSEN_NATURE_PRODUCTION_FIELD_REGISTER_P1B_V1.json": "332d2a57bd7afc04c9e3116c5cdeff40a63e7d5d",
+    "docs/LANSSTYRELSEN_NATURE_PRODUCTION_FIELD_QUALITY_P1B_2026-12-27.md": "41bbeb3254cd73b9922ae278cae85a12918e642a",
+    "docs/rights-and-restrictions-matrix.md": "0180dea06e8107d6a62205acc8516b5c42c889f9",
+    "data-platform/config/sources.yml": "0d9135d808f518a96d06c910eeae01b91a3beabb",
+    "docs/source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md": "301f35a7fcef148ff53630211546fb4bea804d7d",
+    "docs/LANTMATERIET_CUSTOMER_PROPERTY_QUERY_MODEL.md": "a9d31cf008f572fa709de689a23e3afe2183e783",
+    "docs/CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md": "009a962f7482050609c513bf867fa34e5ade0279",
+    "docs/PROPERTY_HARVEST_SEARCH_RESUME_20261219.md": "80afad18c209b78875ae03cb628bcf821013142f",
+    "docs/NATIONAL_HARVEST_SERVING_DATA_CONTRACT.md": "96d9d1d01b61c3b033440b0672ed3eae887f107b",
+    "docs/LANSSTYRELSEN_DIARY_FIRST_PROBE_DECISION_D2_2E5C_V1.json": "720b08a4989bf62e62dbee1746c8bca7574f0308",
+    "docs/LANSSTYRELSEN_DIARY_DELTA_D1_4B_2026-12-29.md": "17ddd44661c2da1c12fcff9a28e68ce0d37586a9",
+    "docs/LANSSTYRELSEN_DIARY_INTEGRATION_READINESS_D2_2F3_2026-12-28.md": "bbf7813183d226d81b751452a0ae6918c2174adb",
+    "docs/NATURE_SNAPSHOT_CONTINUITY_B4_2026-12-27.md": "7196befeda6552567fcd241418d8b4efbb9f1af6"
+  },
+  "owner_choice": {
+    "option": "B",
+    "effect": "offline_no_new_authority_contact",
+    "evidence": "docs/LANSSTYRELSEN_DIARY_DELTA_D1_4B_2026-12-29.md",
+    "actual_grant": false
+  },
+  "prior": {
+    "M_deliberate_record_fields": 0,
+    "C_candidates": [
+      {
+        "view": "diary_snapshot",
+        "path": "diary_number",
+        "disposition": "transient_identity_candidate_only_if_indispensable"
+      },
+      {
+        "view": "diary_snapshot",
+        "path": "county",
+        "disposition": "configured_context_candidate_not_source_membership_proof"
+      },
+      {
+        "view": "diary_snapshot",
+        "path": "run_id",
+        "disposition": "locally_generated_run_metadata_candidate"
+      },
+      {
+        "view": "diary_snapshot",
+        "path": "observed_at",
+        "disposition": "locally_generated_observation_metadata_candidate"
+      },
+      {
+        "view": "diary_snapshot",
+        "path": "registration_interval",
+        "disposition": "configured_context_candidate_not_verified_filter_semantics"
+      },
+      {
+        "view": "diary_snapshot",
+        "path": "search_terms",
+        "disposition": "configured_context_candidate_not_verified_filter_semantics"
+      }
+    ],
+    "C_join_allowed": false,
+    "requirements": [
+      {
+        "id": "controller_and_role",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "purpose_and_necessity",
+        "status": "QUALITATIVE_REVIEW",
+        "verified": false
+      },
+      {
+        "id": "identifiability_and_join_risk",
+        "status": "QUALITATIVE_REVIEW",
+        "verified": false
+      },
+      {
+        "id": "source_rights_and_method",
+        "status": "CONDITIONAL_SUPPORT",
+        "verified": false
+      },
+      {
+        "id": "lawful_basis_or_documented_non_personal_scope",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "article_9_10_screen",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "retention_and_review_date",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "access_security_and_recipients",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "transparency_and_rights_workflow",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "impact_assessment_screen",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      },
+      {
+        "id": "independent_approval_and_revision",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "verified": false
+      }
+    ],
+    "actual_product_version": null,
+    "actual_recipient": null,
+    "legal_basis": null,
+    "retention_days": null
+  },
+  "dimensions": [
+    "access_method",
+    "licence_agreement",
+    "law_privacy",
+    "security_retention",
+    "quality_freshness",
+    "recipient"
+  ],
+  "statuses": [
+    "CLEAR_SUPPORT",
+    "CONDITIONAL_SUPPORT",
+    "QUALITATIVE_REVIEW",
+    "INSUFFICIENT_EVIDENCE",
+    "CLEAR_RESTRICTION"
+  ],
+  "cases": [
+    {
+      "id": "J01",
+      "title": "Avverkningsanmälan × vald fastighet",
+      "sources": [
+        "skogsstyrelsen.harvest_notifications",
+        "lantmateriet.fastighetsindelning_nedladdning_vector"
+      ],
+      "inputs": [
+        {
+          "source": "skogsstyrelsen.harvest_notifications",
+          "reference_type": "P0_documentary_category",
+          "refs": [
+            "geometry",
+            "dates_status_type_area_county_municipality"
+          ]
+        },
+        {
+          "source": "lantmateriet.fastighetsindelning_nedladdning_vector",
+          "reference_type": "P0_documentary_category",
+          "refs": [
+            "property_designation_and_identifiers",
+            "property_geometry"
+          ]
+        }
+      ],
+      "purpose": "Visa om en verifierad anmälningspolygon geografiskt berör en explicit vald fastighet eller uttryckligen vald grannrelation; stöd för prioriterad V1-bevakning.",
+      "operation": "derive",
+      "surface": "private_server_candidate_then_separate_registered_customer_projection",
+      "priority": "FIRST_SYNTHETIC",
+      "alternative": "Separat kartlager eller användarvald egen geometri utan fastighetsuppslag; om explicit fastighet behövs, server-side skärning och endast minsta relationssvar.",
+      "candidate": "Fiktiv polygonrelation, status och neutral yta/andel; separat gränskontakt och okänd. Ingen ägar- eller aktivitetsattribuering.",
+      "excluded": "Ärendenummer, rå identifierare, ägar-/kontaktuppgifter, full råpolygon i serving-kundsvar, export; inga nya rådata.",
+      "before_risk": "MODERATE",
+      "after_risk": "UNKNOWN",
+      "risk_reason": "Avgränsad internt beräknad relation utan ägarfält har måttlig hypotesrisk jämfört med exakt korsregisterprofil; plats och ärendetid kan ändå kopplas till person via andra uppgifter, och falsk skärning kan felaktigt attribuera en åtgärd.",
+      "residual": "Tillgång till adress-/ägarregister, sällsynta fastigheter, grannurval, upprepade sökningar och false match; faktisk effekt av minimering okänd.",
+      "findings": {
+        "access_method": {
+          "status": "CONDITIONAL_SUPPORT",
+          "reason": "Historiskt avgränsat åtkomstunderlag finns för exact Nedladdning och tidigare anmälningsdata; aktuell join-route inte kvalificerad."
+        },
+        "licence_agreement": {
+          "status": "CONDITIONAL_SUPPORT",
+          "reason": "Tidigare produkt-CC0-stöd och LM2026/171968 beskriver analysändamålet; särskilda villkor och attribution måste uppfyllas."
+        },
+        "law_privacy": {
+          "status": "QUALITATIVE_REVIEW",
+          "reason": "Pröva nödvändighet och indirekt identifiering för exakt operation."
+        },
+        "security_retention": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Faktisk privat serving, säkerhet, retention och korrigeringskedja ej verifierad för denna join."
+        },
+        "quality_freshness": {
+          "status": "QUALITATIVE_REVIEW",
+          "reason": "Verifierad CRS, versionspin, positiv area, multi-match och täckning; ingen gissad ägare."
+        },
+        "recipient": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Kundbehörighet, minimerat svar och faktisk release saknas."
+        }
+      },
+      "next": "Exakt syntetisk scope/CRS/positiv area, gräns och flerträff, no raw ID; oberoende review och tidigare realdata-grind oförändrade.",
+      "operation_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      },
+      "risk_is_hypothesis": true,
+      "actual_population": "unknown"
+    },
+    {
+      "id": "J02",
+      "title": "Historiska avverkningsobservationer × fastighetsgeometri",
+      "sources": [
+        "skogsstyrelsen.harvest_notifications",
+        "lantmateriet.fastighetsindelning_nedladdning_vector"
+      ],
+      "inputs": [
+        {
+          "source": "skogsstyrelsen.harvest_notifications",
+          "reference_type": "P0_documentary_category",
+          "refs": [
+            "geometry",
+            "dates_status_type_area_county_municipality"
+          ]
+        },
+        {
+          "source": "lantmateriet.fastighetsindelning_nedladdning_vector",
+          "reference_type": "P0_documentary_category",
+          "refs": [
+            "property_designation_and_identifiers",
+            "property_geometry"
+          ]
+        }
+      ],
+      "purpose": "Visa när en källobservation förändrats i ett valt område utan att antyda historisk ägare eller faktiskt utförd åtgärd.",
+      "operation": "derive",
+      "surface": "private_history_candidate_then_separate_registered_customer_projection",
+      "priority": "NEXT_SYNTHETIC",
+      "alternative": "Tidsbegränsad ändringsindikator och källobservationens datumroll, inte en evig fastighetsprofil; aktuell fastighetsrelation märks som aktuell, inte historisk.",
+      "candidate": "Fiktiv jämförbar versionsrelation med baslinje tyst, partial→unknown, positiv förändringsindikator endast efter jämförbar komplett observation.",
+      "excluded": "Ingen historisk ägare, ingen härledd pågående/utförd avverkning från anmälan, inga gamla ID eller obegränsat arkiv/export.",
+      "before_risk": "HIGH",
+      "after_risk": "UNKNOWN",
+      "risk_reason": "Långa tidsserier och precist datum/plats förstärker kopplingsbarhet, kan beskriva enskild markanvändares beteende och ge fel historisk attribution.",
+      "residual": "Longitudinell profilering, ändrade gränser, upprepade uttag och återställning av gamla derivat.",
+      "findings": {
+        "access_method": {
+          "status": "CONDITIONAL_SUPPORT",
+          "reason": "Tidigare access separat; historiska snapshots är egna observationer, inte officiellt komplett arkiv."
+        },
+        "licence_agreement": {
+          "status": "CONDITIONAL_SUPPORT",
+          "reason": "Tidigare analysändamål stöds, men obegränsad fastighetsretention/historik ingår inte som generell grant."
+        },
+        "law_privacy": {
+          "status": "QUALITATIVE_REVIEW",
+          "reason": "Tidslängd, exakt tid, aktuell geometri och longitudinal risk kräver avvägning."
+        },
+        "security_retention": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Ingen verklig retention, custody, anti-rollback eller restore-grind för hela grafen."
+        },
+        "quality_freshness": {
+          "status": "QUALITATIVE_REVIEW",
+          "reason": "Datumroller, version/lager, scope/complete-vs-partial och gränsförändring; ingen historisk gräns utan underlag."
+        },
+        "recipient": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Inget kundhistoriksvar kvalificerat."
+        }
+      },
+      "next": "P0.4b version- och täckningsfixtures, stale/partial, rollbacks och read-before-publish. Separat faktisk tid/retention.",
+      "operation_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      },
+      "risk_is_hypothesis": true,
+      "actual_population": "unknown"
+    },
+    {
+      "id": "J03",
+      "title": "Diarium × fastighet – exakt ärende-/platskoppling",
+      "sources": [
+        "lansstyrelsen.public_diary",
+        "lantmateriet.fastighetsindelning_nedladdning_vector"
+      ],
+      "inputs": [
+        {
+          "source": "lansstyrelsen.public_diary",
+          "reference_type": "P0_exact_view_path",
+          "refs": [
+            "diary_snapshot.diary_number",
+            "diary_snapshot.county",
+            "diary_snapshot.registration_interval",
+            "diary_state.columns.Kommun",
+            "diary_state.columns.Postort",
+            "diary_state.title",
+            "diary_detail.case.municipality"
+          ]
+        },
+        {
+          "source": "lantmateriet.fastighetsindelning_nedladdning_vector",
+          "reference_type": "P0_documentary_category",
+          "refs": [
+            "property_designation_and_identifiers",
+            "property_geometry"
+          ]
+        }
+      ],
+      "purpose": "Pröva om en naturvårdsrelaterad myndighetsobservation kan ge relevant kontext för en skogsägare; exakt individuellt ärendesamband är inte visat nödvändigt.",
+      "operation": "derive",
+      "surface": "review_only_no_join",
+      "priority": "DEFER_EXACT_JOIN",
+      "alternative": "Separat läns-/kommunbaserad kontext endast efter egen kvalificering och utan kundens fastighetsnyckel; initialt endast offline U. Aldrig uppgradera postort, rubrik, närhet eller geokodad referenscirkel till parcel/event.",
+      "candidate": "Ingen exact join i P0.4b:s positiva väg. Negativ fixture ska abstain vid indirekt plats, normaliserat ID/digest, sällsynt händelse eller okänd kvalitet.",
+      "excluded": "Alla uppräknade diary fields är riskreferenser, inte inputs i faktiskt join; M=0, C=6 oförändrade, C får inte samköras. Inga namn/kontakter/rå rubrik/bilagor/precis pin/fastighets-ID.",
+      "before_risk": "HIGH",
+      "after_risk": "UNKNOWN",
+      "risk_reason": "Diariereferens, fri text, tid och geometri kan återidentifiera, ge missvisande association till en fastighet eller lyfta fram särskilda uppgifter.",
+      "residual": "Även län/kommun + ovanlig åtgärd eller period kan identifiera; aggregering/pseudonym är inte anonymitetsintyg.",
+      "findings": {
+        "access_method": {
+          "status": "CONDITIONAL_SUPPORT",
+          "reason": "Daterat principstöd för diariets metod, inte faktiskt scope; ägaren B offline, ingen contact."
+        },
+        "licence_agreement": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Exakt diariefält/metod/derivat och kombinationsändamål ej kvalificerade, LM-bifall överför inte diary rights."
+        },
+        "law_privacy": {
+          "status": "QUALITATIVE_REVIEW",
+          "reason": "Hög kopplingsrisk; bedöm mindre ingripande alternativ, särskild kategori/lagöverträdelser okända."
+        },
+        "security_retention": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Legacy kopior och restore saknar aktuell verifierad gemensam privacy fence."
+        },
+        "quality_freshness": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Ingen verifierad parcel/geometry eller ärendeidentitetsrelation; C har ingen geometri."
+        },
+        "recipient": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Ingen individuell diariekundprojektion."
+        }
+      },
+      "next": "Testa abstention, separata länskontexter och no-join; framtida exakt relation kräver ny dokumenterad nödvändighet, oberoende geografi och rättigheter.",
+      "operation_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      },
+      "risk_is_hypothesis": true,
+      "actual_population": "unknown"
+    },
+    {
+      "id": "J04",
+      "title": "Diarium × naturvårdsåtgärder (Life2Taiga)",
+      "sources": [
+        "lansstyrelsen.public_diary",
+        "lansstyrelsen.lifetaiga_actions"
+      ],
+      "inputs": [
+        {
+          "source": "lansstyrelsen.public_diary",
+          "reference_type": "P0_exact_view_path",
+          "refs": [
+            "diary_snapshot.county",
+            "diary_snapshot.registration_interval",
+            "diary_snapshot.search_terms",
+            "diary_snapshot.observed_at"
+          ]
+        },
+        {
+          "source": "lansstyrelsen.lifetaiga_actions",
+          "reference_type": "P1b_exact_view_path_not_P0_classification",
+          "refs": [
+            "life_archive.features[].attributes.symbology",
+            "life_archive.features[].attributes.lan",
+            "life_archive.observed_at",
+            "life_geojson.features[].geometry"
+          ]
+        }
+      ],
+      "purpose": "Jämföra oberoende skoglig/naturvårdsrelaterad kontext utan att tillskriva ett diariefört ärende ett projektobjekt.",
+      "operation": "derive",
+      "surface": "review_only_separate_source_context",
+      "priority": "DEFER_LIFE2TAIGA",
+      "alternative": "Två separata fiktiva lager/indikatorer, varsin källa, scope, aktualitet; ingen matchning eller sammanslagen händelse.",
+      "candidate": "Endast syntetiskt test av att lager samexisterar utan case/event linkage; no real source. P1b layer 13 is documentary only.",
+      "excluded": "Ingen diary_number, rå rubrik, precis referenscirkel, Life raw attributes, stable ID, exakt polygon export eller ny Life2Taiga kontakt/probe.",
+      "before_risk": "HIGH",
+      "after_risk": "UNKNOWN",
+      "risk_reason": "En sällsynt bränning och datum/område kan ge kopplingssignal; falsk match kan göra ett diariefört ärende till påstådd genomförd åtgärd.",
+      "residual": "Små tal, plats/stämpling, publicering av naturvärdesgeografi, okänd layer population, risk för sammanblandning av produktnycklar.",
+      "findings": {
+        "access_method": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Diarium B offline; Life2Taiga separat paus, ingen metodgrant."
+        },
+        "licence_agreement": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Life2Taiga exakta lager/terms och diary derivat ej verifierade; separata registry-ID:n lifetaiga_actions och life2taiga_burns får inte fusioneras."
+        },
+        "law_privacy": {
+          "status": "QUALITATIVE_REVIEW",
+          "reason": "Kombinationens nödvändighet och sällsynthets-/platsrisk behöver egen bedömning."
+        },
+        "security_retention": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Ingen faktisk data-/roll-/retention-/backup-projektion."
+        },
+        "quality_freshness": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "P1b quality/freshness unknown; projektpolygon och diariekategori är inte samma händelse eller completion."
+        },
+        "recipient": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Inget nytt mottagar- eller kundbeslut."
+        }
+      },
+      "next": "Negativ fixture för case-link/overlap, separata statusar; Life2Taiga fortsatt paus, inget nytt mejl.",
+      "operation_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      },
+      "risk_is_hypothesis": true,
+      "actual_population": "unknown"
+    },
+    {
+      "id": "J05",
+      "title": "Sentinel-förändringsindikation × fastighetsgeometri",
+      "sources": [
+        "copernicus.sentinel",
+        "lantmateriet.fastighetsindelning_nedladdning_vector"
+      ],
+      "inputs": [
+        {
+          "source": "copernicus.sentinel",
+          "reference_type": "registry_documentary_metadata_not_exact_field_schema",
+          "refs": [
+            "scene_id",
+            "acquisition_time",
+            "publication_time",
+            "processing_baseline",
+            "checksum"
+          ]
+        },
+        {
+          "source": "lantmateriet.fastighetsindelning_nedladdning_vector",
+          "reference_type": "P0_documentary_category",
+          "refs": [
+            "property_designation_and_identifiers",
+            "property_geometry"
+          ]
+        }
+      ],
+      "purpose": "Föreslagen senare geografisk förändringsbevakning med tydlig skillnad mellan observerad signal och verklig avverkning.",
+      "operation": "derive",
+      "surface": "offline_metadata_or_synthetic_geometry_only",
+      "priority": "LATER_SEPARATE",
+      "alternative": "Metadata utan pixel/parcel-link i tidigt steg; senare aggregerad signal eller vald geometri utan persistent property profiling.",
+      "candidate": "Syntetisk generisk change-indication med fiktiv geometri och klockor; ingen faktisk raster-read, ingen klassifierings- eller kvalitetsclaim.",
+      "excluded": "Inga faktiska pixlar, privata artefakter, rå rasteruttag, ägaruppgifter, kausal attribution eller automatiska larm från första baseline.",
+      "before_risk": "UNKNOWN",
+      "after_risk": "UNKNOWN",
+      "risk_reason": "Faktisk signal, upplösning, period och population är okända; precisa tidsserier och geografi skulle kunna beskriva användning/företeelser på fastighet, medan klassificeringsfel kan ge fel slutsatser.",
+      "residual": "Kumulativa observationer, geografi, extern jämförelse, osäker kvalitet och faktisk nödvändighet.",
+      "findings": {
+        "access_method": {
+          "status": "CONDITIONAL_SUPPORT",
+          "reason": "Dokumenterat Sentinel-metadatastöd, separat gated pixel/raster; LM produkt scope gäller separat."
+        },
+        "licence_agreement": {
+          "status": "CONDITIONAL_SUPPORT",
+          "reason": "Registry beskriver Sentinel data policy och LM purpose, inte rätt till varje portalprodukt eller ny derivatmodell."
+        },
+        "law_privacy": {
+          "status": "QUALITATIVE_REVIEW",
+          "reason": "Pröva behov av upplösning, period, återidentifiering och felaktig designation."
+        },
+        "security_retention": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Verklig storage/role, retention, private runtime och checkpoint för denna användning saknas."
+        },
+        "quality_freshness": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Ingen faktisk raster/klassifierings-, datum- eller geometriquality verifierad här."
+        },
+        "recipient": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Separat kundytedesign och rättigheter kvar."
+        }
+      },
+      "next": "Endast generisk syntetisk risk-fixture senare; Sentinel raster/pixel och holdout gates orörda.",
+      "operation_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      },
+      "risk_is_hypothesis": true,
+      "actual_population": "unknown"
+    },
+    {
+      "id": "J06",
+      "title": "Sammanlagring och upprepade frågor (diarium × avverkning × fastighet)",
+      "sources": [
+        "lansstyrelsen.public_diary",
+        "skogsstyrelsen.harvest_notifications",
+        "lantmateriet.fastighetsindelning_nedladdning_vector"
+      ],
+      "inputs": [
+        {
+          "source": "lansstyrelsen.public_diary",
+          "reference_type": "P0_exact_view_path",
+          "refs": [
+            "diary_snapshot.county",
+            "diary_snapshot.registration_interval",
+            "diary_snapshot.search_terms",
+            "diary_snapshot.observed_at"
+          ]
+        },
+        {
+          "source": "skogsstyrelsen.harvest_notifications",
+          "reference_type": "P0_documentary_category",
+          "refs": [
+            "geometry",
+            "dates_status_type_area_county_municipality"
+          ]
+        },
+        {
+          "source": "lantmateriet.fastighetsindelning_nedladdning_vector",
+          "reference_type": "P0_documentary_category",
+          "refs": [
+            "property_designation_and_identifiers",
+            "property_geometry"
+          ]
+        }
+      ],
+      "purpose": "Identifiera oönskad kumulativ exponering när i sig separata ytor, filter, historik och export kan jämföras.",
+      "operation": "derive",
+      "surface": "review_only_composition_boundary",
+      "priority": "NEGATIVE_SYNTHETIC",
+      "alternative": "Separata scope/ändamål, begränsad frågeytevariation där motiverat; pröva grövre tid/geografi, nödvändig aggregation, begränsning av negativa differenser och oberoende feedback.",
+      "candidate": "Negativ fixture för två överlappande svar, små grupper/komplement, ny filterdimension eller återanvänt pseudonym; ingen numerisk release-tröskel fastställd.",
+      "excluded": "Ingen sammanlagrad individprofil, persistent cross-source nyckel, raw cells, exakt counts eller massuttag; ingen generell k-anonymitetsgaranti.",
+      "before_risk": "HIGH",
+      "after_risk": "UNKNOWN",
+      "risk_reason": "Kombination över sessioner och historik kan avslöja en tidigare undertryckt liten grupp eller unik händelse utan identifikator.",
+      "residual": "Mottagarens externa kunskap, flera konton/ytor, cache/export/restore och ändrad scope; faktiska gruppstorlekar ej lästa.",
+      "findings": {
+        "access_method": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Ingen faktisk sammanslagen route, query budget eller verifierad sessiongräns."
+        },
+        "licence_agreement": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Varje rättighet per källa/operation/mottagare; ingen sammanslagen publiceringsgrant."
+        },
+        "law_privacy": {
+          "status": "QUALITATIVE_REVIEW",
+          "reason": "Kumulativ risk, alternativ, målgrupp och konsekvenser för registrerade."
+        },
+        "security_retention": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "P0.3 fixture skyddar generation, ej faktisk query history eller differencing."
+        },
+        "quality_freshness": {
+          "status": "QUALITATIVE_REVIEW",
+          "reason": "Scope/coverage/datum måste jämföras, okänt aldrig noll."
+        },
+        "recipient": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Mottagargrupp, faktisk behörighet, rate/query history och anti-composition ej kvalificerade."
+        }
+      },
+      "next": "P0.4b negativt syntetiskt kompositionsfall; inga riktiga gruppstorlekar, inga godtyckliga anonymitetstal.",
+      "operation_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      },
+      "risk_is_hypothesis": true,
+      "actual_population": "unknown"
+    },
+    {
+      "id": "J07",
+      "title": "Fristående fastighetsrådataexport efter kombination",
+      "sources": [
+        "skogsstyrelsen.harvest_notifications",
+        "lantmateriet.fastighetsindelning_nedladdning_vector"
+      ],
+      "inputs": [
+        {
+          "source": "skogsstyrelsen.harvest_notifications",
+          "reference_type": "P0_documentary_category",
+          "refs": [
+            "geometry",
+            "dates_status_type_area_county_municipality"
+          ]
+        },
+        {
+          "source": "lantmateriet.fastighetsindelning_nedladdning_vector",
+          "reference_type": "P0_documentary_category",
+          "refs": [
+            "property_designation_and_identifiers",
+            "property_geometry"
+          ]
+        }
+      ],
+      "purpose": "Pröva en tänkt fristående rådatafil för nedladdning; inte prioriterad V1-nytta och strider mot den dokumenterade spridningsmodellen.",
+      "operation": "export",
+      "surface": "standalone_raw_download",
+      "priority": "EXCLUDE_CURRENT_SCOPE",
+      "alternative": "Separat minimerat analyserat kundresultat inom godkänt ändamål efter egen granskning, eller ingen export.",
+      "candidate": "Endast negativ policyfixture som bevarar CLEAR_RESTRICTION i licensdimensionen och HOLD, inte en exportgenerator.",
+      "excluded": "Ingen fristående rådataexport eller vidareförsäljning av Nedladdning under nuvarande dokumenterade beslut.",
+      "before_risk": "HIGH",
+      "after_risk": "UNKNOWN",
+      "risk_reason": "Råexport bryter åtkomstkontrollen och gör återkoppling/vidarespridning och kvarstående kopior svåra att hantera.",
+      "residual": "Alternativ analyserad export har egen rättighets-/roll-/riskbedömning; ej godkänd här.",
+      "findings": {
+        "access_method": {
+          "status": "CONDITIONAL_SUPPORT",
+          "reason": "Tillgång för tidigare ändamål på dokumentär nivå, inte exportbehörighet."
+        },
+        "licence_agreement": {
+          "status": "CLEAR_RESTRICTION",
+          "reason": "P0.2a och LM2026/171968 dokumenterar att fristående rådataerbjudande/vidareförsäljning inte ingår i aktuell ansökan/bifall."
+        },
+        "law_privacy": {
+          "status": "QUALITATIVE_REVIEW",
+          "reason": "Ett annat minimerat resultat vore en separat bedömning; hög nytta får inte upphäva villkor."
+        },
+        "security_retention": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Ingen faktisk export/custody/revocation kvalificerad."
+        },
+        "quality_freshness": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Ingen release eller faktisk datasetgranskning för export."
+        },
+        "recipient": {
+          "status": "INSUFFICIENT_EVIDENCE",
+          "reason": "Mottagare och distributionsform för alternativet ej kvalificerade."
+        }
+      },
+      "next": "Negativ bindande-scope fixture; inget nytt juridiskt beslut och ingen fullständig bedömning av alternativ export.",
+      "operation_gate": "HOLD",
+      "authority": {
+        "real_data": false,
+        "join": false,
+        "store": false,
+        "export": false,
+        "customer_display": false,
+        "source_contact": false
+      },
+      "risk_is_hypothesis": true,
+      "actual_population": "unknown"
+    }
+  ],
+  "actual_data_read": false,
+  "release_threshold": null,
+  "production_authorized": false,
+  "next": "P0.4b synthetic combination gate; P0.5 and P0.6 independent"
+}
