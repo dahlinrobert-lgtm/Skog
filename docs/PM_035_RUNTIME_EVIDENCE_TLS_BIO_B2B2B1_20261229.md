@@ -1,0 +1,45 @@
+# PM-035 – B2b.2b.1 isolated TLS byte-pump rehearsal / HOLD
+
+Work-ID PM-035-V1-VISUAL-PROTOTYPE. #2659 verified merged; probe and customer-ui-tests success. Reuse the exact [B2b.2a plaintext parser](PM_035_RUNTIME_EVIDENCE_TRANSPORT_B2B2A_20261229.md) and [B2b discovery gate](PM_035_RUNTIME_EVIDENCE_DISCOVERY_B2B_20261228.md) via pinned source SHA-256. The saved actual private plan remains unread in this step; synthetic envelope and previously nominated four-slot order unchanged. No real DNS, TCP, provider TLS, provider requests, archive/attestation retrieval, browser, installation, dispatch, cloud permission/cost or private repository mutation.
+
+## Scope of the candidate
+
+New standalone `pm035-runtime-evidence-tls-bio-rehearsal.py` is a non-networking, in-memory TLS client state machine using Python SSLObject/MemoryBIO. It has no socket creation, resolver, direct network adapter, ambient/system trust loading, subprocess, disk access, HTTP client, arbitrary request destination, acquisition or dispatch entry point. The separate test harness uses a locally installed OpenSSL executable to make ephemeral synthetic certificates in a temporary local directory (two self-signed test certificates, matching vs wrong names, no real provider key/trust or system trust-store change), and an in-memory server peer. The keys are disposable test data, never included in the repository or persisted as evidence; the temporary directory is cleaned on completion. Actual TLS encryption and certificate/hostname checks within this private memory test are distinct from actual provider identity/host/network attestation. The local OpenSSL/Python build is observed, not an independently qualified runtime.
+
+- Strict exact HTTP/1.1 request bytes from the verified synthetic four-slot roster: two digest-scoped OCI referrer GET and two canonical npm archive HEAD, fixed origin, origin-form path, Host, Accept, identity encoding and Connection: close. 1024-byte cap per request, no body/auth/cookie/range/query/fragment/userinfo/port/proxy/token/redirect/retry/alternative locator. No real private digest/URL read or publication.
+- Pure supplied address rule: single canonical globally routable IPv4 observation equals selected address; explicitly reject nonpublic, reserved, multicast, ambiguous/multiple/noncanonical answers, IPv6 and special 192.0.0.0/24. Synthetic address is not a provider address or egress allowlist. Actual DNS resolution/TTL/pinning and connected peer/port enforcement remain unimplemented; a future approved provider may have multiple answers and this conservative rule would HOLD, not automatically widen.
+- Test-only explicit in-memory certificate, hostname verification with no CN fallback, TLS 1.2/1.3 and selected ALPN http/1.1 required, no key logging. No authenticated production CA store, trust path, revocation, actual peer or DNS identity established. An actual future adapter must reject ambient proxy/CA/keylog or other overrides and qualify system trust/hostname/egress separately; the synthetic context must not be used live.
+- Nonblocking in-memory handshake, fixed request write, bounded plaintext response collector with immediate header/framing and per-slot semantic rejection, TLS close_notify and clean BIO shutdown, complete ordered roster only. Raw stream EOF is denied, surplus/truncation/invalid framing HOLD, no follow-up after any exception or incomplete slot. Clear output summary contains counts/HOLD only, null actual provider wire/time and false real transport, execution, acquisition, runtime and browser authority.
+- Actual independent network wrapper is deliberately absent. Exposed Python session/test methods are not a security or authorization boundary; the harness can inject counters, bytes, test trust and clock. No claim of production isolation/complete TLS implementation, and no live replacement for the retired runners.
+
+## Proposed local accounting envelope (not live approval)
+
+| Item | Bound |
+|---|---:|
+| Fixed HTTP plaintext request per slot | 1024 B |
+| HTTP plaintext headers, GET body, HEAD body | 16 KiB, 256 KiB, 0 B respectively (B2b.2a) |
+| Plaintext response total | 589,824 B |
+| Accepted ciphertext feed per GET / HEAD slot | 512 KiB / 128 KiB |
+| Accepted ciphertext feed total | 1,310,720 B |
+| Emitted ciphertext drain per slot / total | 64 KiB / 262,144 B |
+| Feed/drain chunk, operation count | <=4096 B, <=4096 operations per slot |
+| Cooperative monotonic duration | 30 s overall / 7.5 s per slot |
+
+Receive charge occurs before writing to incoming MemoryBIO; pending output checked against remaining cap before draining, including handshake and shutdown. Tests cover socket-free in-memory crypto at exact plaintext boundaries and synthetic ciphertext counter boundaries including +1 denial. These caps measure feed/drain TLS record bytes only, not sockets, DNS, TCP/IP packet overhead/retransmits or kernel buffers. OpenSSL can allocate/prefetch internally before pending output is checked: not RSS, memory or actual wire enforcement. Actual measured monotonic time only for a local offline slot; cooperative checks are not a hard external deadline across blocking DNS/connect or process termination. No actual provider time/cost/wire values established; no claim that the proposed cap is sufficient on a real endpoint or that provider will use the strict HTTP/ALPN/close_notify policy.
+
+## Verification
+
+Python 3.12.16 with locally observed OpenSSL 3.5.10; test CLI also reported OpenSSL 3.5.10. `-I -S -B`: 18/18 new named methods PASS, including a complete ordered four-slot in-memory authenticated TLS 1.2 and TLS 1.3 exchange, exact aggregate plaintext limit through crypto, forbidden socket/DNS/default trust creation during control exchange; wrong hostname/untrusted cert/ALPN, route/address mismatches, bad ciphertext and raw EOF, early semantic or framing failure, extra HEAD body, GET and HEAD ingress ceilings, egress and aggregate counters, cooperative time/order/terminal failures. Counter-boundary tests manipulate only synthetic BIO/counters; no network measurement. 35/35 retained public fixture Git blobs matched main; 105/105 prior methods rerun plus 18 =123/123; syntax PASS. Pins of these new files:
+
+- `pm035-runtime-evidence-tls-bio-rehearsal.py`: SHA-256 `53469499e398c0caf9e6c3e73d85763305cc45dd3418d02a5bd01ea16947abca`
+- `pm035-runtime-evidence-tls-bio-rehearsal.test.py`: SHA-256 `114ac73ba7c27899c848ee3fc5d163973535c28d050d66b0d9cf65e5b2c70ac4`
+
+## Remaining B2b.2b and actual discovery gates
+
+B2b.2b.2: separately stage/qualify external monotonic supervisor, hard wall and bounded termination/cleanup with inert local child only, explicit RSS/disk/receipt limits (single-file cap is insufficient for total disk), independent encrypted network-wire accounting methodology and isolated direct endpoint/peer/egress/system-trust enforcement. Qualify actual isolated host enforcement, review exact request serialization and reviewed plan binding; no arbitrary live socket adapter, no actual provider DNS/connect/Trust contact or automatic retry. If measured enforcement cannot be established within the approved cost/host scope, HOLD rather than relax. Actual provider support for referrers/HEAD, hostname chain, DNS and close_notify is not established by synthetic peer.
+
+Then separately authorize exact retained private plan readback/version/size/hash binding against independently retained source bytes, exact candidate commit and one-shot private receipt/attempt storage, fresh reviewed current host quota/0 incremental cost constraint and explicit owner grant before any actual up-to-four-slot observation (stop first failure). No repeat of prior private ledger/ZIP reads automatically. Returned hints/empty lists are not authenticity, size or archive retrieval authority. B2b.3 actual signer/source/attestation/SBOM review and B3 actual archive/closure, C isolation, D first seven, E hosting/human acceptance HOLD. 0/45 actual browser cases, first seven NOT_RUN. Azure/local 032/035 separate.
+
+No new provider requests, private plan/ZIP/ledger read, workflow changes/dispatch, runtime/browser install/launch or production authority. Owner review of this offline candidate is not the later live approval.
+
+Publication preflight 2026-12-29T20:15:20Z: #2661 verified merged; refreshed main `b6c8e905adf4b86108ea8bfb6edbb7ac79a0e428`. Three mandatory main status docs reread. Independent owner diary pause/beta priority handover addition and all previous handover bytes preserved. 35/35 retained public fixture Git blobs matched fresh main, 123/123 tests rerun PASS (18 new, 105 prior) and syntax PASS; new code/test bytes unchanged since HOLD. 23 observed open PR with complete paginated direct file/state observations, nine older central-only REVIEW, no active HOLD; not atomic. Three new public files and three append-only docs, no workflow or source-data/private repository mutation. No actual provider calls or private file access. Owner review, fresh preflight before merge, no auto-merge.
