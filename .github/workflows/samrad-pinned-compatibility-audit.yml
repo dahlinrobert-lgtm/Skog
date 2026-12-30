@@ -1,0 +1,63 @@
+name: Samråd pinned compatibility audit (HOLD)
+on:
+  pull_request:
+    paths:
+      - "scripts/samrad_compatibility_audit.py"
+      - "tests/test_samrad_compatibility_audit.py"
+      - "docs/snapshot-rehearsals/samrad-s3d-pins-20261230.json"
+      - ".github/workflows/samrad-pinned-compatibility-audit.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_archive_audit:
+        description: Confirm separately approved aggregate-only 47-blob audit
+        type: boolean
+        required: true
+        default: false
+      approval_pins_sha256:
+        description: Exact owner-approved SHA256 of pinned input manifest
+        type: string
+        required: true
+      approval_commit_sha:
+        description: Exact owner-approved main commit SHA for this run
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  tests:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_archive_audit == true && inputs.approval_commit_sha == github.sha && inputs.approval_pins_sha256 == '921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            docs/snapshot-rehearsals
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test aggregate audit using synthetic objects and fake HTTP
+        run: python -B -m unittest discover -s tests -p test_samrad_compatibility_audit.py -v
+  audit:
+    needs: tests
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_archive_audit == true && inputs.approval_commit_sha == github.sha && inputs.approval_pins_sha256 == '921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            docs/snapshot-rehearsals
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read exact retained GitHub blobs and emit aggregate only
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          APPROVED_PINS_SHA256: ${{ inputs.approval_pins_sha256 }}
+        run: python -B -m scripts.samrad_compatibility_audit --pins docs/snapshot-rehearsals/samrad-s3d-pins-20261230.json --confirm-pins-sha256 "$APPROVED_PINS_SHA256"
