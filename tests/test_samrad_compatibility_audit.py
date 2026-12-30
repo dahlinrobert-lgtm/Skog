@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from scripts.samrad_archive_receipt import canonical, sha, SOURCE, COUNTS, LAYERS
-from scripts.samrad_compatibility_audit import aggregate_audit, git_blob_id, github_reader, main
+from scripts.samrad_compatibility_audit import aggregate_audit, git_blob_id, github_reader, main, archive_rejection_groups
 
 SCOPE = {"synthetic": True}
 SCOPE_HASH = sha(canonical(SCOPE))
@@ -61,6 +61,7 @@ class AuditTests(unittest.TestCase):
         self.assertFalse(result["publication_authorized"])
         self.assertNotIn("samrad_", json.dumps(result))
         self.assertNotIn("synthetic", json.dumps(result))
+        self.assertEqual(result["archive_rejection_group_counts"], {})
 
     def test_incompatible_member_not_silently_excluded(self):
         pins, read = self.make(invalid=True)
@@ -68,6 +69,64 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(result["status"], "HOLD")
         self.assertEqual((result["archive_compatible"], result["archive_incompatible"]), (1, 1))
         self.assertEqual(result["legacy_pair"], "MATCH")
+
+    def with_first_payload(self, change=None, raw_json=None):
+        pins, read = self.make()
+        first = pins["archives"][0]
+        payload = json.loads(gzip.decompress(read(first)))
+        if change:
+            change(payload)
+        raw = gzip.compress(canonical(payload) if raw_json is None else raw_json, mtime=0)
+        first.update(blob=git_blob_id(raw), bytes=len(raw))
+        return pins, Mock(side_effect=lambda entry: raw if entry is first else read(entry))
+
+    def test_rejection_groups_preserve_hold_and_exact_reads(self):
+        cases = [
+            ("json_decode", None, b'{"sentinel_private":'),
+            ("utc_or_filename", lambda p: p.update(checked_at="2000-01-01T00:00:00+00:00"), None),
+            ("utc_or_filename", lambda p: p.update(checked_at="2000-01-03T00:00:00Z"), None),
+            ("completeness_counter", lambda p: p["counts"]["points"].pop("pages"), None),
+            ("completeness_shape", lambda p: p["layers"].pop("points"), None),
+            ("completeness_geometry", lambda p: p["counts"]["areas"].update(records_geometry_error=1), None),
+            ("completeness_source_status", lambda p: p.update(status="partial"), None),
+            ("receipt_source_schema_status", lambda p: p.update(schema_version=2), None),
+            ("receipt_scope_identity", lambda p: p.update(scope={"sentinel_private": True}), None),
+            ("receipt_layer_counts", lambda p: p["layers"]["lines"].update(records_in_scope=1), None),
+        ]
+        for group, change, raw_json in cases:
+            with self.subTest(group=group):
+                pins, read = self.with_first_payload(change, raw_json)
+                result = aggregate_audit(pins, read)
+                self.assertEqual(result["status"], "HOLD")
+                self.assertEqual(result["reason_counts"], {"strict_payload_or_time": 1})
+                self.assertEqual(result["archive_rejection_group_counts"], {group: 1})
+                self.assertEqual((result["archive_compatible"], result["archive_incompatible"]), (1, 1))
+                self.assertEqual(result["legacy_pair"], "MATCH")
+                self.assertEqual(read.call_count, 4)
+                self.assertFalse(result["publication_authorized"])
+                self.assertNotIn("sentinel_private", json.dumps(result))
+                self.assertNotIn("samrad_", json.dumps(result))
+
+    def test_multiple_failures_group_per_archive_not_per_layer(self):
+        def change(payload):
+            for name in LAYERS:
+                payload["counts"][name].pop("pages")
+            payload["status"] = "partial"
+        pins, read = self.with_first_payload(change)
+        result = aggregate_audit(pins, read)
+        self.assertEqual(result["archive_incompatible"], 1)
+        self.assertEqual(result["archive_rejection_group_counts"],
+                         {"completeness_counter": 1, "completeness_source_status": 1})
+
+    def test_unknown_diagnostic_is_fixed_not_exception_text(self):
+        payload = json.loads(gzip.decompress(fixture(1)[1]))
+        self.assertEqual(archive_rejection_groups("strict_payload", payload,
+                                                 ValueError("private-sentinel")), {"unknown"})
+        with patch("scripts.samrad_compatibility_audit.assess", side_effect=ValueError("private-sentinel")):
+            self.assertEqual(archive_rejection_groups("strict_payload", payload,
+                                                     ValueError("private-sentinel")), {"unknown"})
+        with patch("scripts.samrad_compatibility_audit.assess", return_value=("private-sentinel",)):
+            self.assertEqual(archive_rejection_groups("strict_payload", payload, ValueError()), {"unknown"})
 
     def test_legacy_pair_mismatch(self):
         pins, read = self.make(bad_latest=True)
