@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/skogsstyrelsen-monthly-source-audit.yml"
       - "scripts/collect_samrad.py"
+      - "scripts/samrad_completeness.py"
       - "scripts/snapshot_completed.py"
       - "scripts/completed_snapshot_store.py"
       - "skogskoll/scripts/probe-source.mjs"
