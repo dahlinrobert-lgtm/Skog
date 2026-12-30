@@ -1,0 +1,807 @@
+{
+  "schema_version": 1,
+  "repository": "dahlinrobert-lgtm/Skog",
+  "pins_sha256": "921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287",
+  "evidence_kind": "git_tree_writer_context_only",
+  "runner_attested": false,
+  "publication_authorized": false,
+  "entries": [
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261102T220527Z.json.gz",
+        "blob": "0b5eda8d863b2c6e21e8d51d067860285c953668",
+        "bytes": 401612
+      },
+      "introducing_commit": "2c8efe036e1118486befdb848496cc62103c27fb",
+      "parent_commit": "3dd2fd0389e920d85bc7cd28acf6abcfca14be9d",
+      "introducing_tree": "b372be607d2958d8feaf44e5a75ab259e7df6b44",
+      "archive_tree": "0c50963d8b6830ec67c6d93eabab6f47462a95bb",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261102T220731Z.json.gz",
+        "blob": "9500b8a522b4aba6b279315adce6e021cd628bfe",
+        "bytes": 401613
+      },
+      "introducing_commit": "ab5a2cfd1f1051476a578d3762ae02d225682f32",
+      "parent_commit": "772d5eeb26ded4918bca2f22f2888dbfa9eb1a29",
+      "introducing_tree": "445d97ed0ffd387165bc39f9b3bb6b8bec344df4",
+      "archive_tree": "77022a3f4a4219f1bd9acfc64a6462198dc916c5",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261102T220816Z.json.gz",
+        "blob": "5c4eed748e2d3c699f9c59541a5e2fafeb3ff828",
+        "bytes": 401611
+      },
+      "introducing_commit": "9c6ba3e384132d60a7c3593ccd907282980541a5",
+      "parent_commit": "ccce8f9a169549e5f6517047109a6745a4c93557",
+      "introducing_tree": "2eefa9cdfd9f86fca0f14aead717bf72f8e9f4be",
+      "archive_tree": "d6ecf7473d4527c6c4ab663c54ec3299032dc321",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261102T221121Z.json.gz",
+        "blob": "6c02d3f619621d7198e9a9bada29b1b3e8a6bf03",
+        "bytes": 401611
+      },
+      "introducing_commit": "3c52001fcd35dfcde173c5641cd945cee3a5d632",
+      "parent_commit": "322478d2f306db2396d110b105eb5f09bde62985",
+      "introducing_tree": "bc3e44a52d25ba4d692f875585f2050ae2e9733c",
+      "archive_tree": "7aab7c619612d736693e337522ecdb7e94a2ce6a",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261103T142918Z.json.gz",
+        "blob": "e8e45d5c22d4a118f31eebddfa38e42cfefe065c",
+        "bytes": 401178
+      },
+      "introducing_commit": "5db08fc6f9ac6eaada43cd6039fc88e4be84a7b3",
+      "parent_commit": "596ef6f6a5534c27fbae372fc43f12f2f138408f",
+      "introducing_tree": "2738030296b95a724b3c0c0d2cf238579ce5bbc9",
+      "archive_tree": "39d03b297839c531359ca1df31f723f7287fe085",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        41654093356
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261104T144305Z.json.gz",
+        "blob": "c274b9f6c88bc9de3b582ebe9019af5cf5e90cbd",
+        "bytes": 401199
+      },
+      "introducing_commit": "cf9631bb057dc9d48a30d6855ef61b02ca17e961",
+      "parent_commit": "ece155b87dce62dd8d60b274877e859596b2b16f",
+      "introducing_tree": "5b036b484cc3c44af899300a9a6e1799babf7cbf",
+      "archive_tree": "059b902f86d0a0c41b870ac208b0b90ea4ebc851",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        41850279619
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261105T144923Z.json.gz",
+        "blob": "2a29d9712f59a95492f15010e0bd35c06a119764",
+        "bytes": 401179
+      },
+      "introducing_commit": "74ef3e6e37d8e7b7fb4f5d769da6dcefda8e89fe",
+      "parent_commit": "a0c225bab7f3ff4704c4c25ae37db9094c217e15",
+      "introducing_tree": "b123e239694afff8865bea74783657a0cdcb0465",
+      "archive_tree": "10837830ccc635142c259dda4635a383f6f8e9db",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        42048655567
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261106T142650Z.json.gz",
+        "blob": "c7f61f1e60a662bea2386491372ff7ccaa661f96",
+        "bytes": 401199
+      },
+      "introducing_commit": "15699e7f296fa614f1bbf38a7298d3cb20d8631d",
+      "parent_commit": "f19efb8ec6a8296cc460958f8fa067f318b25548",
+      "introducing_tree": "5a57a62db950d739968715917276278648280235",
+      "archive_tree": "df6f4d82e74a160ce61fc95c23f7c173ca22f5e6",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        42233928262
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261107T131947Z.json.gz",
+        "blob": "38d7286861c0a9fe39f6f5bd2cb6bd7120e7862a",
+        "bytes": 401179
+      },
+      "introducing_commit": "0746dff9fdb93b34ea58b97909edc71548807d76",
+      "parent_commit": "e50701c81dd5f9447a19615986c07aecb2532767",
+      "introducing_tree": "96c95b89a496554c1c49d2928c193ed6edd6d283",
+      "archive_tree": "1c79673746d4373f456497e07c86ccbf72412e83",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        42376421815
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261108T133947Z.json.gz",
+        "blob": "eedbf76626c1eeb72754814c0c935222386de023",
+        "bytes": 401177
+      },
+      "introducing_commit": "f491f4a62f66f06337d6441a00e2f00ac5464274",
+      "parent_commit": "a12cbea4d35e44664591ce4d7b33fb786baf1cd9",
+      "introducing_tree": "fdf803d1358e3743815cfb3daea59b2eb9d4630e",
+      "archive_tree": "1ec0ab9011fbc8cb76a2d11049bd2d8140726347",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        42485986342
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261109T163956Z.json.gz",
+        "blob": "4d5b73d2fa7da5bdc2e4bd0ab0b65499f0c1dcab",
+        "bytes": 401180
+      },
+      "introducing_commit": "4d7e4257f6606ba9ae2c00acb5cd26a8cc7658e2",
+      "parent_commit": "e2ae7df25e3d7e5304ec9cd86bdc0207e90f883d",
+      "introducing_tree": "b02883e996eefeca89c8d9b4239267f8079bc62a",
+      "archive_tree": "53c5bafc8c83155b9179fa5b8ccf0bf870845758",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        42656984752
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261110T150409Z.json.gz",
+        "blob": "e9a717ea0f751724b83c0fe4607e130520c06e44",
+        "bytes": 401199
+      },
+      "introducing_commit": "f006113f64853a9324d56294ab7861ed8426e2cc",
+      "parent_commit": "42d7b7b29f963128da5d67a5a3850b40f63c5cca",
+      "introducing_tree": "2cf7f44a45e7de6c51a0b5b487c1b05ea4c71a85",
+      "archive_tree": "41755d8b288ad0f7d21138c517ecd8ccc4da013c",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        42840376084
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261111T143452Z.json.gz",
+        "blob": "344219322f5758195a6e23b28541636e954c0032",
+        "bytes": 401178
+      },
+      "introducing_commit": "945d1e4aa36e3485a9812d2807b715334cd5c3ff",
+      "parent_commit": "64b8461b072f582f35d98972c9f43fc8b2077677",
+      "introducing_tree": "14e6965499ff2672077cfffbd55568e219e69e51",
+      "archive_tree": "2d0305fed1b9868a9902f0d614459393be9f18bb",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        43039747147
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261111T144331Z.json.gz",
+        "blob": "90bed26a85f3a82efa467692570efd98406511a2",
+        "bytes": 401179
+      },
+      "introducing_commit": "b9626689f4cb8d5489022baae92abcf8e89ea44f",
+      "parent_commit": "2e772e3f079285a0e859230b5128de2185a1d687",
+      "introducing_tree": "42eb94ccf62ea322792517a1cea2594a11fa4755",
+      "archive_tree": "42b202bcc50bb41bfdb455906a56aff47f3a6127",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261112T152746Z.json.gz",
+        "blob": "421d6b1f0e9e9601b9a125f0f7d89d8471440014",
+        "bytes": 401197
+      },
+      "introducing_commit": "80d633adeb2a9a8f03bb6e2c1f6dd2a045f82e65",
+      "parent_commit": "5c39ba036e123642e419b2efe39de7d1fe15326f",
+      "introducing_tree": "682f69790690eb8a85bc93d4532d800c78409fc3",
+      "archive_tree": "533d6e4de904ec1cad5d5634f9f617a3f9654dca",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        43247957624
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261113T144410Z.json.gz",
+        "blob": "71621d5fc26b9cf24cccf3dcbeb363fb0f19254b",
+        "bytes": 401177
+      },
+      "introducing_commit": "d9f2a14a06a72e860a5f081b55e4c7604622983f",
+      "parent_commit": "e7477cec1eee24ed9675fa17b3682b51426b0998",
+      "introducing_tree": "4e8c7f48b50b14b1af263a405490a0d93c6b4436",
+      "archive_tree": "a9465dfec1df16598887a4f2b5d8647c2e088931",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        43445473224
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261114T134056Z.json.gz",
+        "blob": "3177d1872a10d446e1e59ab7284358775b24e6bc",
+        "bytes": 401197
+      },
+      "introducing_commit": "07b50b93cfe9fbb52772d86f25fa516b1dee86ee",
+      "parent_commit": "5527a6836f3f973835a8b01fbdc8e61cf1f72337",
+      "introducing_tree": "6006f0a2aab2b728453186e57489f2f73f494db6",
+      "archive_tree": "c730965709fd40a4358c1133e349c3a89cca0285",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        43600938771
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261115T121700Z.json.gz",
+        "blob": "e2028a70a5023d86f211c434cbf8fe0978b6e075",
+        "bytes": 401197
+      },
+      "introducing_commit": "8e00d6b1148e61ad004c4355d7bd7567680524dc",
+      "parent_commit": "64f76d033469bf52667b90804e93f0df6d01e09d",
+      "introducing_tree": "14a65727ee73e7c4fc88d8d58ff4c76cdafe144e",
+      "archive_tree": "16de3ab3673fde6d8388541566ecdae950dd5be2",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261115T140810Z.json.gz",
+        "blob": "40f365a9300c500c244a25ce168c58adc5438ce8",
+        "bytes": 401199
+      },
+      "introducing_commit": "791e53000fd739e5e3d793d160946dbdc5940471",
+      "parent_commit": "b4de1d2cdfa2e35ec985d712263ccb008a80b21f",
+      "introducing_tree": "63c5997914c78d0d9298b1bea903a2c9b53bad70",
+      "archive_tree": "4d0795c9420074dd6bf332780f787f74be11a674",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        43722631800
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261116T160723Z.json.gz",
+        "blob": "216a7643fdbf37e0b688739b7cb6247b8a3843a8",
+        "bytes": 401199
+      },
+      "introducing_commit": "0588446fc0bffb964b0b127dae217891fe18a017",
+      "parent_commit": "ece3476481ab50d9bcf0974be25080f419780b85",
+      "introducing_tree": "fb3bafe6b1cf7a5c4639d578ffed170a3bc3e689",
+      "archive_tree": "5ffa032256da611f4d999d54754d52404752c492",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        43903856431
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261117T161636Z.json.gz",
+        "blob": "311b93c25c8ad977d9ee16dde2462a48d366d7fc",
+        "bytes": 401178
+      },
+      "introducing_commit": "a427f8790f9e0716f317f216870338a9c9e75de6",
+      "parent_commit": "68dc3c0fda4c35a1c3084d4a1ed07521a0f2773f",
+      "introducing_tree": "a06fb1a4315dba4aa15278d928adb00400e9d4fc",
+      "archive_tree": "e00f49d7ab0cd14adb494f54941029be3da51eb4",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261118T155041Z.json.gz",
+        "blob": "122811eef8cc442908b28b77b0de856dff7bfd06",
+        "bytes": 401196
+      },
+      "introducing_commit": "b7f645d56ff44ae7b80cf725e587b884b82c53fd",
+      "parent_commit": "04c4c99f3ec8ce3fcc95f4b6c33f42c72d5d7341",
+      "introducing_tree": "b6f095789082118aaf9e95d8df7e2ccea212ff54",
+      "archive_tree": "5d0813d9c8e75001247cefc1528748835b4645e8",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        44340159356
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261122T143240Z.json.gz",
+        "blob": "a54024b0e157c806cfe0453dc2628a28325f37eb",
+        "bytes": 401155
+      },
+      "introducing_commit": "f565a876c3a3aa63bef4b0b355d49948f239fda6",
+      "parent_commit": "6c4dd8365fafa299a9e60695cda38dfb322cf647",
+      "introducing_tree": "1696e71fcf0d204b6f038be8a2fb9916c8ea7854",
+      "archive_tree": "8cf064711aad9cfcdc320e491f5096d07a1567d6",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": [
+        45033322810
+      ]
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261122T151716Z.json.gz",
+        "blob": "b0deb3b821604d01046ec3f09c62bead6dc5fe93",
+        "bytes": 401155
+      },
+      "introducing_commit": "500149285a4241d8d6b0e796d5faf52d35d6977c",
+      "parent_commit": "740a481436004537c277b5bdc91e004ab4f6627f",
+      "introducing_tree": "1646b128c674a59592e44071f231f9b5e415b37a",
+      "archive_tree": "9626857e65ec375beea4f43eba790b54980be679",
+      "writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "parent_writer_blob": "f197fd06bef42b696a84655e0e0f918249c448ce",
+      "profile": "legacy_presence_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261125T151917Z.json.gz",
+        "blob": "0564ab162b0ca573a3c46544f8412de9fc0b34cb",
+        "bytes": 400407
+      },
+      "introducing_commit": "c4b901ba73f16d4087d1e9725d806b16ee571565",
+      "parent_commit": "4ddd023357a0475c3ac7247c26a923e6d4ce0204",
+      "introducing_tree": "d49d99af457e069cc6d5d0640afdde2dd9775ba1",
+      "archive_tree": "f9ca3c82dca76d3e639155abd5fc14c839501c51",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261125T160341Z.json.gz",
+        "blob": "046ab1432d0cd199ce7f15427ccbb93b9de3f99d",
+        "bytes": 400406
+      },
+      "introducing_commit": "9e17a063243c1a8160c2adf4cdb53283d129d130",
+      "parent_commit": "f8b9cefd74a8feda359eee2ae9b8be3986b79c13",
+      "introducing_tree": "c9595732f6ddad71fc6a3994abab1dc41fc0521c",
+      "archive_tree": "624f1fa72eb00a6f9890e62648df37190fd4abc5",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261125T164133Z.json.gz",
+        "blob": "efce55f44b2916ff35490d9c6221de154b6d2864",
+        "bytes": 400407
+      },
+      "introducing_commit": "83047246ec4534dc5917965fb093ffd2ad266266",
+      "parent_commit": "3b1f6a0ee03d078932225ed1c3a9429c323f95da",
+      "introducing_tree": "f1efdf649a7db2deba9b1831fb29454161e25dc6",
+      "archive_tree": "c24dcf291e8103c17ab2e2db341403c99a26d685",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261125T172634Z.json.gz",
+        "blob": "e9d70e578617c8b13e6946afb59890995213df6c",
+        "bytes": 400407
+      },
+      "introducing_commit": "462ca86a436104454b40db9efe7dd16727e9ac9b",
+      "parent_commit": "55edcbc25889c2c9c425bc5cc688ebd0b9494840",
+      "introducing_tree": "12ab1411ba1563fd1cb171fa1be831a92ffb1994",
+      "archive_tree": "7f0fba43ac5fb3aff6bba19369b4106c60c3d588",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261127T165048Z.json.gz",
+        "blob": "bb9560a4d4195e905cca0275a408b73921d8271b",
+        "bytes": 400407
+      },
+      "introducing_commit": "b90f38fc7bdd44b6b1583c46b9934525b14e2c9d",
+      "parent_commit": "bd3d6166481f40d4369ae6a0c3a59ee40085b864",
+      "introducing_tree": "042afaad8120823f03dd5733a8d0776d6bdb1524",
+      "archive_tree": "196b1c5f778bcacf0e0ea8abd787b94ca72b59da",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz",
+        "blob": "990f73e4842f88c9260b8cf91e69152a8c287ebf",
+        "bytes": 400419
+      },
+      "introducing_commit": "cd978abae868fac7da1eddbdeeb306c5428302d8",
+      "parent_commit": "567c83d6c3d5d07578e2d4d57848fda2af5740c7",
+      "introducing_tree": "858da14be4044307fbace9a3c34dacae8fecdf9b",
+      "archive_tree": "5a954fade42425eb9a7a46b8d20148712e508f6c",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "archive_commit",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261203T075321Z.json.gz",
+        "blob": "f5e2cfbbd1b22e74c8b2e7b56b98935d0be886bb",
+        "bytes": 400407
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261204T150632Z.json.gz",
+        "blob": "67bcb46202ae78363826e6194a20ce004ccea15a",
+        "bytes": 400414
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261205T154823Z.json.gz",
+        "blob": "026b63fa96121fed8dacf1d33255151e4afb2b95",
+        "bytes": 400408
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261206T154956Z.json.gz",
+        "blob": "ac2dde20518426fbca99c4786d5fec857f977533",
+        "bytes": 400405
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261207T195718Z.json.gz",
+        "blob": "0bb9f7a4aa6f467d0f07941ca8a589b066000cd8",
+        "bytes": 400406
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261208T185034Z.json.gz",
+        "blob": "573f761823801c74128a7f9cf9f72caa33c26a26",
+        "bytes": 400417
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261209T212527Z.json.gz",
+        "blob": "32dcc25fc35cd38dde4d7d84574f9984b2eb9060",
+        "bytes": 400406
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261210T231050Z.json.gz",
+        "blob": "fcca5df444c24e9446ac98f6694b6b05a06ed6fe",
+        "bytes": 400417
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261215T021526Z.json.gz",
+        "blob": "80de93adde13d02e133d9a0b7f1be4ced5658aeb",
+        "bytes": 400418
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261216T022956Z.json.gz",
+        "blob": "670f5c8522aebaa95348173f8737d59248a59a68",
+        "bytes": 400407
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261216T172624Z.json.gz",
+        "blob": "00128d84dce60882416280affaba75f8db8e2496",
+        "bytes": 400407
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261217T133059Z.json.gz",
+        "blob": "b74410939ffd9b76bf992112599e6211fa847990",
+        "bytes": 400418
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261218T130358Z.json.gz",
+        "blob": "0999743e36b9a93825d038cd6d859e896cb7683f",
+        "bytes": 400406
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261222T142450Z.json.gz",
+        "blob": "59bac9c519f56c915a29a9b58fc82351a7603642",
+        "bytes": 400406
+      },
+      "introducing_commit": "e4f3ffd0869b1f4accd1367af673857a337b6110",
+      "parent_commit": "390687a3fc1be3f64d909dd2457c8e5c861b5f55",
+      "introducing_tree": "1b3201fcb6a3d57426eaa59002f3491c28859461",
+      "archive_tree": "83997e853908e6659007f2b1a2a9e060230a6ee7",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "restored_archive",
+      "runner_attested": false,
+      "related_run_ids": []
+    },
+    {
+      "entry": {
+        "path": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz",
+        "blob": "aa7e92d850e868b51147b7a59671c6bceefed4d4",
+        "bytes": 400414
+      },
+      "introducing_commit": "1a351515d1114bd46d2ba9e9e70d3502214f4e4c",
+      "parent_commit": "4675168ed48ac8d49fe938fb62e56257b607a356",
+      "introducing_tree": "a8cf71642f47cc56e9cb38cddebe3962428ad42f",
+      "archive_tree": "29565f9a89846f7abd95d84719015f565ca97d65",
+      "writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "parent_writer_blob": "0d59f0d5d74bb852af7ac5808ef296396150629d",
+      "profile": "native_strict_candidate",
+      "context": "retained_repair",
+      "runner_attested": false,
+      "related_run_ids": []
+    }
+  ]
+}
