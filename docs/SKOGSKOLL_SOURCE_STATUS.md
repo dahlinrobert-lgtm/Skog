@@ -1,3 +1,7 @@
+### Skogsstyrelsen S3c3b1 — Samråd committed reader and pinned legacy preflight (2026-12-30)
+
+[S3c3b1](SKOGSSTYRELSEN_DAILY_SNAPSHOT_TRIAGE_20261230.md): #2716 hosted PR/daily push success, live skipped. Kandidatläsare verifierar endast committed receipt, ingen orphan scan/fallback; explicit legacy pair pins, ingen state write. Kandidatskrivare och läsare samma payload gate. 41 lokala syntetiska testmetoder PASS, hosted PR kvar. Live och history readers ännu ej migrerade; separata concurrency groups, cross-run CAS och faktisk archive compatibility kvar. Ingen ny dataåtkomst, upstream timeout HOLD.
+
 ### Skogsstyrelsen S3c3a — Samråd archive collision / pointer rehearsal (2026-12-30)
 
 [S3c3a](SKOGSSTYRELSEN_DAILY_SNAPSHOT_TRIAGE_20261230.md): #2714 hosted PR och daily push success, live skipped. Create-only archive föreslagen; different bytes => fail closed; senaste filer bevaras vid collision. Separat single-pointer synthetic model PASS, ej integrerad, legacy latest/manifest ej atomiska som par. 11 + 6 lokala testmetoder PASS (6 AST), hosted CI kvar. Inga verkliga source/arkivprov. Nästa S3c3b integration/reader recovery, därefter separat compatibility audit och transport HOLD.
