@@ -1,0 +1,21 @@
+# Skogsstyrelsens källor — överlämning
+
+**Migrerat startankare.** Bas: `99d28211aae879877dfbdbeeef397acf33be962a`. [#2716](https://github.com/dahlinrobert-lgtm/Skog/pull/2716) verifierat mergad. Läs färsk main/relevanta PR före nästa ändring.
+
+## S3c3a — 2026-12-30
+
+Create-only archive (temp/fsync/hardlink), identisk replay OK, annan fil fail closed före latest/manifest write. Isolerad single-writer receipt med last_attempt/last_success/last_complete_archive; ej kopplad till live/readers, ingen cross-run CAS. 11 + 6 lokala testmetoder, YAML PASS enligt arkiverad evidens. Nästa: S3c3b consumer audit, auktoritativ receipt, migration/recovery/freshness och concurrency; därefter separat godkänd real archive compatibility audit, S4 transport, S5 live recovery. HOLD kvar. Hosted teststatus måste läsas separat.
+
+- [Exakt befintligt handoveravsnitt](https://github.com/dahlinrobert-lgtm/Skog/blob/99d28211aae879877dfbdbeeef397acf33be962a/docs/AI_HANDOVER.md#L1-L5)
+- [S3c3a runbook](../SKOGSSTYRELSEN_DAILY_SNAPSHOT_TRIAGE_20261230.md)
+
+## Fortsatt dokumentation
+
+Lägg en kort daterad revision med work-ID, faktisk base/head/PR, verifierad evidens, begränsningar/HOLD och nästa konkreta steg. Länka detaljerad runbook; bevara tidigare revisioner.
+
+## S3c3b1 committed reader (2026-12-30)
+
+#2716 verifierat merged, fyra PR-runs success; daily/monthly PR live skipped, [daily push](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/52836266686) success/live skipped. [S3c3b1](../SKOGSSTYRELSEN_DAILY_SNAPSHOT_TRIAGE_20261230.md): riktad consumer audit visar builder archive glob + latest fallback, daily/monthly skilda concurrency groups; befintlig PM-033 protected custody/receipt/SQLite ledger ska återanvändas. Kandidatläsare endast explicit committed archive, strict payload/size/SHA/scope/age/attempt, ingen orphan eller legacy fallback. Explicit pinned legacy pair preflight read-only utan uppfunnen attempt. Isolerad publish_complete använder samma befintliga validate_payload innan archive write; live create_archive oförändrad. 12+11+18=41 lokala syntetiska testmetoder PASS; hosted PR kvar. Ingen faktisk archive/source access, dispatch eller aktivering. Nästa S3c3b2 integrera explicit committed membership, baseline migration och cross-run head/tail CAS med producer/reader; S3d actual compatibility separat godkännande, S4 transport HOLD, S5 live recovery.
+
+#2718 resolution after #2717 cutover: original PR head `78099eb8e74144b9f58a448df5015746bccb3abc` (base `99d28211aae879877dfbdbeeef397acf33be962a`), current main `d24a5b4b36eaa04d723a9b5b810180c6dbf0c05b`. Original PR opened 20:49:16 UTC; #2717 merged 20:51:22 UTC. Only intended handover delta transferred to this file; stable index and exact archived original remain unchanged. Four original-head PR workflows success (daily 52837207712, monthly 52837207865, UI 52837207882, storage 52837207840); fresh-head checks pending. No new source or data operation. 23 other observed open PRs; eight old source-status overlaps remain REVIEW, none recent and none in this workstream file. No disposition of those PRs.
+
