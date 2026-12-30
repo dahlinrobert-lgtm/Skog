@@ -19,6 +19,7 @@ import ssl
 from .samrad_archive_receipt import decode, digest, sha, validate_payload
 from .samrad_archive_custody import PREFIX, valid_path
 from .samrad_snapshot_reader import timestamp_name, validate_complete_payload
+from .samrad_completeness import assess, COUNTS, LAYERS
 
 REPOSITORY = "dahlinrobert-lgtm/Skog"
 MAX_ARCHIVES = 45
@@ -77,14 +78,67 @@ def get_verified(entry, reader):
     return raw
 
 
+# Only these fixed labels may leave the process. Never emit exception text,
+# payload values, paths, dates, per-archive results or unknown reason strings.
+_RECEIPT_REJECTIONS = {
+    "source/schema/status not qualified": "receipt_source_schema_status",
+    "scope or observation identity mismatch": "receipt_scope_identity",
+    "scope mismatch": "receipt_scope_identity",
+    "not qualified configured-scope observation": "receipt_completeness_claim",
+    "missing or foreign layer": "receipt_layer_shape",
+    "invalid layer": "receipt_layer_shape",
+    "partial layer": "receipt_layer_status",
+    "layer counts mismatch": "receipt_layer_counts",
+    "unreconciled layer counts": "receipt_layer_counts",
+    "nonempty layer with no pages": "receipt_layer_counts",
+    "feature count or geometry mismatch": "receipt_feature_geometry",
+}
+_COMPLETENESS_REJECTIONS = {
+    "snapshot_type": "completeness_shape", "source": "completeness_source_status",
+    "status": "completeness_source_status", "checked_at": "completeness_time_scope",
+    "scope_hash": "completeness_time_scope", "layers": "completeness_shape",
+    "counts": "completeness_shape",
+}
+for _layer in LAYERS:
+    for _suffix, _group in {
+        "shape": "completeness_shape", "status": "completeness_source_status",
+        "features": "completeness_feature_shape", "feature_type": "completeness_feature_shape",
+        "feature_count": "completeness_feature_count",
+        "reconciliation": "completeness_reconciliation",
+        "zero_pages": "completeness_reconciliation", "geometry": "completeness_geometry",
+    }.items():
+        _COMPLETENESS_REJECTIONS[f"{_layer}:{_suffix}"] = _group
+    for _key in COUNTS:
+        _COMPLETENESS_REJECTIONS[f"{_layer}:counter:{_key}"] = "completeness_counter"
+
+
+def archive_rejection_groups(stage, payload, exc):
+    """Classify a rejection, never turn an incompatible observation into PASS.
+
+    The diagnostic is best-effort only; unknown/failed classification stays
+    explicitly unknown and does not change the original gate or reader.
+    """
+    if stage != "strict_payload":
+        return {stage} if stage in ("json_decode", "utc_or_filename") else {"unknown"}
+    try:
+        problems = assess(payload)
+        if problems:
+            return {_COMPLETENESS_REJECTIONS.get(code, "unknown") for code in problems}
+        return {_RECEIPT_REJECTIONS.get(str(exc), "unknown")}
+    except Exception:
+        return {"unknown"}
+
+
 def aggregate_audit(pins, reader):
     """Pure orchestration with an injected exact-blob reader; no output of payload."""
     report = {"status": "HOLD", "archive_expected": 0, "archive_read": 0,
               "archive_compatible": 0, "archive_incompatible": 0,
               "payload_bytes_read": 0, "expanded_archive_bytes": 0,
               "legacy_pair": "NOT_CHECKED", "reason_counts": {},
+              "archive_rejection_group_counts": {},
               "publication_authorized": False, "source_total_reconciled": False}
     reasons = Counter()
+    rejection_groups = Counter()
     try:
         validate_pins(pins)
         report["archive_expected"] = len(pins["archives"])
@@ -101,14 +155,19 @@ def aggregate_audit(pins, reader):
                 raise Hold("archive_gzip") from exc
             need(len(expanded) <= remaining, "expanded_bound")
             report["expanded_archive_bytes"] += len(expanded)
+            payload = None
+            stage = "json_decode"
             try:
                 payload = decode(expanded)
+                stage = "utc_or_filename"
                 checked = payload.get("checked_at")
                 need(entry["path"] == PREFIX + timestamp_name(checked), "archive_time")
+                stage = "strict_payload"
                 validate_complete_payload(payload, checked, pins["scope_hash"])
-            except (ValueError, KeyError, TypeError, OverflowError):
+            except (ValueError, KeyError, TypeError, OverflowError) as exc:
                 report["archive_incompatible"] += 1
                 reasons["strict_payload_or_time"] += 1
+                rejection_groups.update(archive_rejection_groups(stage, payload, exc))
                 continue
             report["archive_compatible"] += 1
             if entry is pins["archives"][-1]:
@@ -142,6 +201,7 @@ def aggregate_audit(pins, reader):
         # Never output exception details, paths, response bodies, ids or secrets.
         reasons["audit_input_or_transport_failure"] += 1
     report["reason_counts"] = dict(sorted(reasons.items()))
+    report["archive_rejection_group_counts"] = dict(sorted(rejection_groups.items()))
     return report
 
 
