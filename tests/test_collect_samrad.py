@@ -328,6 +328,28 @@ class SamradCollectorTests(unittest.TestCase):
             self.assertEqual(collector.sha256_file(archive), manifest["snapshot"]["sha256"])
             self.assertEqual(archive.stat().st_size, manifest["snapshot"]["bytes"])
 
+    def test_archive_collision_keeps_existing_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "data"
+            snapshots = data / "samrad_snapshots"
+            snapshots.mkdir(parents=True)
+            latest = data / "samrad_latest.json"
+            manifest = data / "samrad_latest_manifest.json"
+            archive = snapshots / "samrad_20261124T175836Z.json.gz"
+            for file in (latest, manifest, archive):
+                file.write_bytes(b"synthetic previous")
+            cfg = root / "area.json"
+            cfg.write_text("{}", encoding="utf-8")
+            with patch.multiple(collector, ROOT=root, DATA=data,
+                                SNAPSHOTS=snapshots, LATEST=latest, CONFIG_PATH=cfg), \
+                 patch.object(collector, "collect", return_value=self.clean_snapshot()):
+                with self.assertRaises(FileExistsError):
+                    collector.main()
+            for file in (latest, manifest, archive):
+                self.assertEqual(file.read_bytes(), b"synthetic previous")
+            self.assertEqual(list(snapshots.iterdir()), [archive])
+
     def test_monthly_source_audit_pr_includes_samrad_latest_manifest(self):
         workflow = (
             ROOT / ".github" / "workflows" / "skogsstyrelsen-monthly-source-audit.yml"

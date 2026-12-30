@@ -4,6 +4,8 @@ on:
     paths:
       - "scripts/collect_samrad.py"
       - "scripts/samrad_completeness.py"
+      - "scripts/samrad_snapshot_state.py"
+      - "tests/test_samrad_snapshot_state.py"
       - "scripts/build_harvest_event_bundle.py"
       - "tests/test_collect_samrad.py"
       - "tests/test_harvest_event_bundle.py"
@@ -18,6 +20,8 @@ on:
     paths:
       - "scripts/collect_samrad.py"
       - "scripts/samrad_completeness.py"
+      - "scripts/samrad_snapshot_state.py"
+      - "tests/test_samrad_snapshot_state.py"
       - "scripts/build_harvest_event_bundle.py"
       - "tests/test_collect_samrad.py"
       - "tests/test_harvest_event_bundle.py"
@@ -51,6 +55,7 @@ jobs:
       - name: Test Samråd collector and event-chain integration
         run: |
           python -m unittest discover -s tests -p 'test_collect_samrad.py' -v
+          python -m unittest discover -s tests -p 'test_samrad_snapshot_state.py' -v
           python -m unittest discover -s tests -p 'test_harvest_event_bundle.py' -v
       - name: Collect point, line and polygon layers
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
