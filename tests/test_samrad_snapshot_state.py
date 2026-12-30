@@ -1,5 +1,6 @@
 """Synthetic archive and single-pointer interruption regression."""
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,10 +10,15 @@ from scripts.samrad_completeness import COUNTS, LAYERS
 
 
 def snapshot(stamp="2026-12-30T12:00:01Z", scope="synthetic"):
-    return {"source_id":"skogsstyrelsen.samrad", "status":"success",
-            "checked_at":stamp, "scope_hash":scope,
-            "layers":{n:{"status":"success","features":[]} for n in LAYERS},
-            "counts":{n:dict.fromkeys(COUNTS,0) for n in LAYERS}}
+    scope_obj = {"fixture": scope}
+    scope_hash = hashlib.sha256(json.dumps(scope_obj, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    counts = dict.fromkeys(COUNTS, 0)
+    return {"schema_version": 1, "source_id":"skogsstyrelsen.samrad", "status":"success",
+            "checked_at":stamp, "scope_hash":scope_hash, "scope":scope_obj,
+            "layers":{n:{"status":"success","features":[],"records_fetched":0,
+                         **{k:v for k,v in counts.items() if k != "records_fetched_in_envelope"}}
+                      for n in LAYERS},
+            "counts":{n:dict(counts) for n in LAYERS}}
 
 
 class SnapshotStateTests(unittest.TestCase):

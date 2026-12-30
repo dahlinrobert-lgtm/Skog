@@ -129,6 +129,11 @@ def publish_complete(state_path, archive_dir, attempt_at, snapshot, before_commi
     reasons = assess(snapshot)
     if reasons:
         raise ValueError("Incomplete Samråd snapshot: " + ", ".join(reasons))
+    # Candidate state publication is a package API; live create_archive remains
+    # independent. Validate the same native counters/scope as the reader before
+    # creating any archive (structural gate is necessary but not sufficient).
+    from scripts.samrad_snapshot_reader import validate_complete_payload
+    validate_complete_payload(snapshot, snapshot["checked_at"], snapshot["scope_hash"])
     state = load_state(state_path)
     if state["last_attempt"] != {"attempted_at": attempt_at, "status": "started"}:
         raise ValueError("No matching started attempt")
