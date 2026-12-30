@@ -11,6 +11,7 @@ from scripts.samrad_archive_receipt import canonical, sha, SOURCE, COUNTS, LAYER
 from scripts.samrad_compatibility_audit import aggregate_audit, git_blob_id, github_reader, main, archive_rejection_groups
 from scripts.samrad_legacy_presence import qualify_legacy_presence, REVIEWED_WRITER_BLOB, UNOBSERVED
 from scripts.samrad_snapshot_reader import validate_complete_payload
+from scripts.samrad_profile_cohort import validate_cohort, NATIVE_WRITER_CONTEXT
 
 SCOPE = {"synthetic": True}
 SCOPE_HASH = sha(canonical(SCOPE))
@@ -271,6 +272,76 @@ class LegacyPresenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             qualify_legacy_presence(bad, {**entry, "blob": git_blob_id(bad), "bytes": len(bad)},
                                     SCOPE_HASH, reviewed_writer_blob=REVIEWED_WRITER_BLOB)
+
+
+class ProfileCohortTests(unittest.TestCase):
+    def make(self):
+        pins, _ = AuditTests().make()
+        raw = canonical(pins)
+        items = []
+        for n, entry in enumerate(pins["archives"]):
+            writer = REVIEWED_WRITER_BLOB if n == 0 else NATIVE_WRITER_CONTEXT
+            items.append({"entry": dict(entry), "introducing_commit": "a"*40, "parent_commit": "b"*40,
+                          "introducing_tree": "c"*40, "archive_tree": "d"*40, "writer_blob": writer,
+                          "parent_writer_blob": writer, "profile": "legacy_presence_candidate" if n == 0
+                          else "native_strict_candidate", "context": "archive_commit",
+                          "runner_attested": False, "related_run_ids": []})
+        cohort = {"schema_version": 1, "repository": pins["repository"], "pins_sha256": sha(raw),
+                  "evidence_kind": "git_tree_writer_context_only", "runner_attested": False,
+                  "publication_authorized": False, "entries": items}
+        return raw, cohort
+
+    def validate(self, pins, cohort):
+        raw = canonical(cohort)
+        return validate_cohort(pins, raw, approved_pins_sha256=sha(pins), approved_cohort_sha256=sha(raw))
+
+    def test_exact_membership_routes_without_attestation(self):
+        pins, cohort = self.make()
+        result = self.validate(pins, cohort)
+        self.assertEqual([x["profile"] for x in result.values()],
+                         ["legacy_presence_candidate", "native_strict_candidate"])
+        self.assertTrue(all(x["runner_attested"] is False for x in result.values()))
+
+    def test_mutated_membership_and_authority_fail_even_with_recomputed_hash(self):
+        changes = [
+            lambda c: c.update(runner_attested=True),
+            lambda c: c.update(publication_authorized=True),
+            lambda c: c.update(pins_sha256="0"*64),
+            lambda c: c["entries"].reverse(),
+            lambda c: c["entries"].pop(),
+            lambda c: c["entries"][0]["entry"].update(bytes=True),
+            lambda c: c["entries"][0]["entry"].update(blob="0"*40),
+            lambda c: c["entries"][0].update(parent_writer_blob="0"*40),
+            lambda c: c["entries"][0].update(profile="native_strict_candidate"),
+            lambda c: c["entries"][0].update(runner_attested=True),
+            lambda c: c["entries"][0].update(context="restored_archive"),
+            lambda c: c["entries"][0].update(related_run_ids=[1, 1]),
+            lambda c: c["entries"][1].update(writer_blob=REVIEWED_WRITER_BLOB,
+                    parent_writer_blob=REVIEWED_WRITER_BLOB, profile="legacy_presence_candidate"),
+        ]
+        for n, change in enumerate(changes):
+            pins, cohort = self.make()
+            change(cohort)
+            with self.subTest(case=n), self.assertRaises(ValueError):
+                self.validate(pins, cohort)
+
+    def test_unapproved_cohort_digest_rejected(self):
+        pins, cohort = self.make()
+        with self.assertRaises(ValueError):
+            validate_cohort(pins, canonical(cohort), approved_pins_sha256=sha(pins),
+                            approved_cohort_sha256="0"*64)
+
+    def test_retained_metadata_cohort_exact_pins_no_payload_reads(self):
+        root = Path(__file__).resolve().parents[1] / "docs" / "snapshot-rehearsals"
+        result = validate_cohort(
+            (root / "samrad-s3d-pins-20261230.json").read_bytes(),
+            (root / "samrad-s3d-profile-cohort-20261230.json").read_bytes(),
+            approved_pins_sha256="921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287",
+            approved_cohort_sha256="c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662")
+        self.assertEqual(len(result), 45)
+        self.assertEqual(sum(v["profile"] == "legacy_presence_candidate" for v in result.values()), 24)
+        self.assertEqual(sum(v["profile"] == "native_strict_candidate" for v in result.values()), 21)
+        self.assertTrue(all(v["runner_attested"] is False for v in result.values()))
 
 
 if __name__ == "__main__":

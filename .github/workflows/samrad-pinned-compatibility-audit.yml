@@ -4,8 +4,10 @@ on:
     paths:
       - "scripts/samrad_compatibility_audit.py"
       - "scripts/samrad_legacy_presence.py"
+      - "scripts/samrad_profile_cohort.py"
       - "tests/test_samrad_compatibility_audit.py"
       - "docs/snapshot-rehearsals/samrad-s3d-pins-20261230.json"
+      - "docs/snapshot-rehearsals/samrad-s3d-profile-cohort-20261230.json"
       - ".github/workflows/samrad-pinned-compatibility-audit.yml"
   workflow_dispatch:
     inputs:
