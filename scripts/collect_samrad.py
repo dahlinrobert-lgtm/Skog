@@ -21,6 +21,8 @@ from pyproj import Transformer
 from shapely.geometry import Point, shape
 from shapely.ops import transform
 
+from samrad_completeness import assess
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "config" / "area.json"
 DATA = ROOT / "data"
@@ -233,21 +235,24 @@ def sha256_file(path: Path) -> str:
 
 
 def build_small_manifest(result: dict[str, Any], snapshot_path: str, snapshot_bytes: int, snapshot_sha256: str) -> dict[str, Any]:
+    reasons = assess(result)
+    global_error = any(":" not in reason for reason in reasons)
+    layers = result.get("layers")
+    all_counts = result.get("counts")
+    if not isinstance(layers, dict):
+        layers = {}
+    if not isinstance(all_counts, dict):
+        all_counts = {}
     layer_manifest = {}
     for name in ("points", "lines", "areas"):
-        layer = result.get("layers", {}).get(name, {})
-        counts = result.get("counts", {}).get(name, {})
-        missing_geometry = counts.get("records_missing_geometry")
-        geometry_errors = counts.get("records_geometry_error")
-        geometry_counts_valid = isinstance(missing_geometry, int) and isinstance(geometry_errors, int)
-        layer_complete = (
-            layer.get("status") == "success"
-            and isinstance(counts.get("pages"), int)
-            and isinstance(counts.get("records_fetched_in_envelope"), int)
-            and isinstance(counts.get("records_in_scope"), int)
-            and geometry_counts_valid
-            and missing_geometry == 0
-            and geometry_errors == 0
+        layer = layers.get(name)
+        counts = all_counts.get(name)
+        if not isinstance(layer, dict):
+            layer = {}
+        if not isinstance(counts, dict):
+            counts = {}
+        layer_complete = not global_error and not any(
+            reason.startswith(name + ":") for reason in reasons
         )
         layer_manifest[name] = {
             "status": "complete_for_configured_scope" if layer_complete else "partial_or_unknown",
@@ -259,7 +264,7 @@ def build_small_manifest(result: dict[str, Any], snapshot_path: str, snapshot_by
             "records_missing_geometry": counts.get("records_missing_geometry"),
             "records_geometry_error": counts.get("records_geometry_error"),
         }
-    complete = all(item["status"] == "complete_for_configured_scope" for item in layer_manifest.values())
+    complete = not reasons
     return {
         "schema_version": 1,
         "source_id": SOURCE_ID,
@@ -267,6 +272,7 @@ def build_small_manifest(result: dict[str, Any], snapshot_path: str, snapshot_by
         "completeness_status": "complete_for_configured_scope" if complete else "partial_or_unknown",
         "completeness_basis": "all three configured layers paginated to exhaustion; all fetched features assigned to in-scope/outside-scope with no missing or failed geometries",
         "source_total_reconciled": False,
+        "completeness_reason_codes": list(reasons),
         "checked_at": result.get("checked_at"),
         "scope_hash": result.get("scope_hash"),
         "scope": result.get("scope"),
@@ -285,6 +291,16 @@ def main() -> int:
         result = collect(config)
     except Exception as exc:
         print(json.dumps({"status": "failed", "error": str(exc)}, ensure_ascii=False))
+        return 1
+    reasons = assess(result)
+    if reasons:
+        # Never move the latest pointers or create an archive on a partial attempt.
+        print(json.dumps({
+            "status": "partial",
+            "completeness_status": "partial_or_unknown",
+            "reason_codes": list(reasons),
+            "attempted_at": datetime.now(timezone.utc).isoformat(),
+        }, ensure_ascii=False))
         return 1
     stamp = datetime.fromisoformat(result["checked_at"].replace("Z", "+00:00")).strftime("%Y%m%dT%H%M%SZ")
     snapshot_path = SNAPSHOTS / f"samrad_{stamp}.json.gz"

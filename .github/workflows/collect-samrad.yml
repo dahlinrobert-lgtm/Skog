@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - "scripts/collect_samrad.py"
+      - "scripts/samrad_completeness.py"
       - "scripts/build_harvest_event_bundle.py"
       - "tests/test_collect_samrad.py"
       - "tests/test_harvest_event_bundle.py"
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - "scripts/collect_samrad.py"
+      - "scripts/samrad_completeness.py"
       - "scripts/build_harvest_event_bundle.py"
       - "tests/test_collect_samrad.py"
       - "tests/test_harvest_event_bundle.py"
