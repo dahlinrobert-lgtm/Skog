@@ -12,6 +12,7 @@ from scripts.samrad_compatibility_audit import aggregate_audit, git_blob_id, git
 from scripts.samrad_legacy_presence import qualify_legacy_presence, REVIEWED_WRITER_BLOB, UNOBSERVED
 from scripts.samrad_snapshot_reader import validate_complete_payload
 from scripts.samrad_profile_cohort import validate_cohort, NATIVE_WRITER_CONTEXT
+from scripts.samrad_dual_profile_audit import aggregate_dual_profile, main as dual_main, PINS_SHA256, COHORT_SHA256
 
 SCOPE = {"synthetic": True}
 SCOPE_HASH = sha(canonical(SCOPE))
@@ -342,6 +343,198 @@ class ProfileCohortTests(unittest.TestCase):
         self.assertEqual(sum(v["profile"] == "legacy_presence_candidate" for v in result.values()), 24)
         self.assertEqual(sum(v["profile"] == "native_strict_candidate" for v in result.values()), 21)
         self.assertTrue(all(v["runner_attested"] is False for v in result.values()))
+
+
+class DualProfileTests(unittest.TestCase):
+    def make(self, legacy=True, change=None, bad_latest=False, native_route=False):
+        pins, read = AuditTests().make(bad_latest=bad_latest)
+        _, cohort = ProfileCohortTests().make()
+        first = pins["archives"][0]
+        if legacy:
+            _, raw, entry = LegacyPresenceTests().make(change)
+            first.update(entry)
+            original = read
+            read = Mock(side_effect=lambda e: raw if e is first or e["path"] == first["path"] else original(e))
+        cohort["entries"][0]["entry"] = dict(first)
+        if native_route:
+            cohort["entries"][0].update(writer_blob=NATIVE_WRITER_CONTEXT,
+                                        parent_writer_blob=NATIVE_WRITER_CONTEXT,
+                                        profile="native_strict_candidate")
+        cohort["pins_sha256"] = sha(canonical(pins))
+        return pins, cohort, read
+
+    def audit(self, pins, cohort, read, **kwargs):
+        p, c = canonical(pins), canonical(cohort)
+        return aggregate_dual_profile(p, c, approved_pins_sha256=kwargs.get("pins_digest", sha(p)),
+                                      approved_cohort_sha256=kwargs.get("cohort_digest", sha(c)),
+                                      reader_factory=kwargs.get("factory", lambda: read))
+
+    def test_mixed_profile_strict_report_identical_one_read_and_expansion(self):
+        pins, cohort, read = self.make()
+        strict = aggregate_audit(pins, read)
+        read.reset_mock()
+        with patch("scripts.samrad_compatibility_audit.gzip.GzipFile", wraps=gzip.GzipFile) as expand:
+            result = self.audit(pins, cohort, read)
+            self.assertEqual(expand.call_count, 2)
+        self.assertEqual(result["strict"], strict)
+        self.assertEqual(strict["status"], "HOLD")
+        self.assertEqual(result["status"], "PASS_PROFILE_DIAGNOSTIC_ONLY")
+        self.assertEqual((result["legacy_presence_only"], result["native_strict_compatible"]), (1, 1))
+        self.assertEqual(result["profile_unclassified"], 0)
+        self.assertEqual([x.args[0] for x in read.call_args_list], pins["archives"] + pins["legacy"])
+        for flag in ("runner_attested", "source_total_reconciled", "absence_authorized",
+                     "baseline_authorized", "event_authorized", "publication_authorized"):
+            self.assertIs(result[flag], False)
+        self.assertNotIn("samrad_", json.dumps(result))
+        self.assertNotIn("synthetic", json.dumps(result))
+
+    def test_wrong_profile_never_falls_back(self):
+        for legacy, route in ((True, True), (False, False)):
+            with self.subTest(legacy=legacy):
+                pins, cohort, read = self.make(legacy=legacy, native_route=route)
+                result = self.audit(pins, cohort, read)
+                self.assertEqual(result["status"], "HOLD")
+                self.assertEqual(result["legacy_presence_only"], 0)
+                self.assertEqual(result["legacy_rejected"] + result["native_rejected"], 1)
+                self.assertEqual(read.call_count, 4)
+
+    def test_legacy_additional_defects_not_hidden_by_strict_counter_group(self):
+        for change in (
+                lambda p: p["layers"]["points"]["features"][0].update(geometry={}),
+                lambda p: p["layers"]["points"]["features"][0].update(id=None),
+                lambda p: p.update(scope={"private-sentinel": 1}),
+                lambda p: p["counts"]["points"].update(pages=True)):
+            pins, cohort, read = self.make(change=change)
+            result = self.audit(pins, cohort, read)
+            self.assertEqual(result["status"], "HOLD")
+            self.assertEqual(result["legacy_rejected"], 1)
+            self.assertNotIn("private-sentinel", json.dumps(result))
+
+    def test_invalid_digest_or_membership_zero_reader_construction(self):
+        for mode in ("pins", "cohort", "membership"):
+            pins, cohort, read = self.make()
+            factory = Mock(return_value=read)
+            kw = {"factory": factory}
+            if mode == "membership":
+                cohort["entries"].pop()
+            else:
+                kw[mode + "_digest"] = "0"*64
+            result = self.audit(pins, cohort, read, **kw)
+            self.assertEqual(result["status"], "HOLD")
+            self.assertIsNone(result["strict"])
+            factory.assert_not_called()
+            read.assert_not_called()
+
+    def test_transport_identity_gzip_and_total_expansion_fail_closed(self):
+        for mode in ("transport", "identity", "gzip", "expansion"):
+            pins, cohort, read = self.make()
+            if mode == "transport":
+                read = Mock(side_effect=RuntimeError("private-sentinel"))
+            elif mode == "identity":
+                read = Mock(return_value=b"wrong")
+            elif mode == "gzip":
+                raw = b"not-gzip"
+                pins["archives"][0].update(blob=git_blob_id(raw), bytes=len(raw))
+                cohort["entries"][0]["entry"] = dict(pins["archives"][0])
+                cohort["pins_sha256"] = sha(canonical(pins))
+                read = Mock(return_value=raw)
+            limit = 1 if mode == "expansion" else 256 * 1024 * 1024
+            with patch("scripts.samrad_compatibility_audit.MAX_EXPANDED", limit):
+                result = self.audit(pins, cohort, read)
+            self.assertEqual(result["status"], "HOLD")
+            self.assertEqual(result["profile_unclassified"], 2)
+            self.assertEqual(read.call_count, 1)
+            self.assertNotIn("private-sentinel", json.dumps(result))
+
+    def test_tip_pair_mismatch_remains_hold(self):
+        pins, cohort, read = self.make(bad_latest=True)
+        result = self.audit(pins, cohort, read)
+        self.assertEqual(result["status"], "HOLD")
+        self.assertEqual(result["strict"]["legacy_pair"], "HOLD")
+        self.assertEqual(result["legacy_presence_only"], 1)
+
+    def test_native_tip_identity_hold_before_pair(self):
+        pins, cohort, read = self.make()
+        pins["seed_tip_sha256"] = "0"*64
+        cohort["pins_sha256"] = sha(canonical(pins))
+        result = self.audit(pins, cohort, read)
+        self.assertEqual(result["status"], "HOLD")
+        self.assertEqual(result["strict"]["reason_counts"]["seed_tip_digest"], 1)
+        self.assertEqual(read.call_count, 2)
+
+    def test_cli_wrong_digest_never_constructs_reader(self):
+        with patch("sys.argv", ["audit", "--pins", "missing", "--cohort", "missing",
+                                "--confirm-pins-sha256", PINS_SHA256,
+                                "--confirm-cohort-sha256", "0"*64]), \
+             patch("scripts.samrad_dual_profile_audit.github_reader") as factory, patch("builtins.print"):
+            self.assertEqual(dual_main(), 1)
+            factory.assert_not_called()
+
+
+    def test_expansion_ceiling_is_shared_across_profiles(self):
+        pins, cohort, read = self.make()
+        size = sum(len(gzip.decompress(read(e))) for e in pins["archives"])
+        read.reset_mock()
+        with patch("scripts.samrad_compatibility_audit.MAX_EXPANDED", size - 1):
+            result = self.audit(pins, cohort, read)
+        self.assertEqual(result["status"], "HOLD")
+        self.assertEqual(result["strict"]["reason_counts"], {"strict_payload_or_time": 1, "expanded_bound": 1})
+        self.assertEqual(result["legacy_presence_only"], 1)
+        self.assertEqual(result["profile_unclassified"], 1)
+        self.assertEqual(read.call_count, 2)
+
+    def test_cli_exact_real_metadata_with_fake_reader_only(self):
+        root = Path(__file__).resolve().parents[1] / "docs" / "snapshot-rehearsals"
+        argv = ["audit", "--pins", str(root / "samrad-s3d-pins-20261230.json"),
+                "--cohort", str(root / "samrad-s3d-profile-cohort-20261230.json"),
+                "--confirm-pins-sha256", PINS_SHA256, "--confirm-cohort-sha256", COHORT_SHA256]
+        read = Mock(side_effect=RuntimeError("private-sentinel"))
+        with patch("sys.argv", argv), patch("scripts.samrad_dual_profile_audit.github_reader",
+                                            return_value=read) as factory, patch("builtins.print") as output:
+            self.assertEqual(dual_main(), 1)
+            factory.assert_called_once()
+            read.assert_called_once()
+            report = json.loads(output.call_args.args[0])
+            self.assertEqual(report["profile_expected"], 45)
+            self.assertEqual(report["profile_unclassified"], 45)
+            self.assertNotIn("private-sentinel", json.dumps(report))
+
+    def test_full_size_45_member_synthetic_roster_uses_47_reads(self):
+        pins, cohort, _ = self.make()
+        old_template, _, _ = LegacyPresenceTests().make()
+        native_template = json.loads(gzip.decompress(fixture(2)[1]))
+        contents, archives, entries = {}, [], []
+        for n in range(45):
+            is_old = n < 24
+            payload = json.loads(json.dumps(old_template if is_old else native_template))
+            month, day = n // 15 + 1, n % 15 + 1
+            payload["checked_at"] = f"2000-{month:02d}-{day:02d}T00:00:00Z"
+            path = f"data/samrad_snapshots/samrad_2000{month:02d}{day:02d}T000000Z.json.gz"
+            raw = gzip.compress(canonical(payload), mtime=0)
+            contents[path] = raw
+            entry = {"path": path, "blob": git_blob_id(raw), "bytes": len(raw)}
+            archives.append(entry)
+            template = cohort["entries"][0 if is_old else 1]
+            entries.append({**template, "entry": entry})
+        manifest = json.loads(fixture(2)[2])
+        manifest.update(checked_at=payload["checked_at"],
+                        snapshot={"path": path, "bytes": len(raw), "sha256": sha(raw)})
+        contents["data/samrad_latest_manifest.json"] = canonical(manifest)
+        contents["data/samrad_latest.json"] = (json.dumps(json.loads(canonical(payload)),
+                                             ensure_ascii=False, indent=2) + "\n").encode()
+        pins.update(archives=archives, seed_tip_sha256=sha(raw))
+        for item in pins["legacy"]:
+            body = contents[item["path"]]
+            item.update(blob=git_blob_id(body), bytes=len(body))
+        cohort.update(entries=entries, pins_sha256=sha(canonical(pins)))
+        read = Mock(side_effect=lambda e: contents[e["path"]])
+        result = self.audit(pins, cohort, read)
+        self.assertEqual(result["status"], "PASS_PROFILE_DIAGNOSTIC_ONLY")
+        self.assertEqual(result["strict"]["status"], "HOLD")
+        self.assertEqual((result["legacy_presence_only"], result["native_strict_compatible"]), (24, 21))
+        self.assertEqual(read.call_count, 47)
+        self.assertEqual(len({x.args[0]["blob"] for x in read.call_args_list}), 47)
+        self.assertEqual(result["strict"]["payload_bytes_read"], sum(map(len, contents.values())))
 
 
 if __name__ == "__main__":
