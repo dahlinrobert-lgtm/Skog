@@ -1,3 +1,7 @@
+### Skogsstyrelsen S3c2 — samråd history compatibility (2026-12-30)
+
+[S3c2](SKOGSSTYRELSEN_DAILY_SNAPSHOT_TRIAGE_20261230.md): #2712 hosted CI success/live skipped. Gemensam strict gate i history föreslagen; tidigare eligible men strikt rejected => compatibility HOLD, inte borttagning. Actual inventory explicit bekräftad main dispatch, ingen sådan utförd. 10 syntetiska testmetoder PASS; hosted CI och verklig parity kvar. Ingen datahämtning, transport HOLD.
+
 ### Skogsstyrelsen S3c1 — samråd collector completeness (2026-12-30)
 
 [S3c1](SKOGSSTYRELSEN_DAILY_SNAPSHOT_TRIAGE_20261230.md): #2711 hosted PR och push bekräftat live skipped. Strikt collector/manifest-kandidat integrerad; partial exit 1 före write. 16 + 6 lokala syntetiska testmetoder PASS; full hosted suite och merge krävs, history gate/atomisk pointer kvar. Ingen datahämtning eller kundvisning; transport HOLD.

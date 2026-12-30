@@ -59,6 +59,19 @@ class SamradArchiveInventoryTests(unittest.TestCase):
         self.assertEqual(rows[0]["eligibility"],"excluded")
         self.assertIn("lines:layer_status_not_success",rows[0]["reasons"])
 
+    def test_previously_eligible_invalid_snapshot_reports_compatibility_hold(self):
+        snapshot = complete_snapshot()
+        snapshot["counts"]["points"]["pages"] = True
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "samrad_20261101T120000Z.json.gz"
+            with gzip.open(path, "wt", encoding="utf-8") as handle:
+                json.dump(snapshot, handle)
+            rows, _ = inventory_snapshot_files(Path(tmp))
+        self.assertTrue(rows[0]["legacy_gate_complete"])
+        self.assertFalse(rows[0]["production_gate_complete"])
+        self.assertTrue(rows[0]["compatibility_hold"])
+        self.assertIn("points:counter:pages", rows[0]["strict_reason_codes"])
+
     def test_unreadable_archive_is_reported_not_used(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"samrad_20261101T120000Z.json.gz"
