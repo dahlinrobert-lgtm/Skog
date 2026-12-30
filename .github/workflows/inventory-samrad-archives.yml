@@ -1,12 +1,19 @@
 name: Read-only Samråd archive inventory
 on:
   workflow_dispatch:
+    inputs:
+      confirm_archive_inventory:
+        description: Confirm approved read-only inventory of existing Samråd archives
+        type: boolean
+        required: true
+        default: false
   pull_request:
     paths:
       - "scripts/inventory_samrad_snapshots.py"
       - "tests/test_inventory_samrad_snapshots.py"
       - ".github/workflows/inventory-samrad-archives.yml"
       - "scripts/build_harvest_event_bundle.py"
+      - "scripts/samrad_completeness.py"
       - "data/samrad_snapshots/**"
       - "data/harvest_event_bundle.json"
 permissions:
@@ -31,8 +38,10 @@ jobs:
       - name: Compile inventory script
         run: python -m py_compile scripts/inventory_samrad_snapshots.py
       - name: Inventory all archived snapshots against production gate
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_archive_inventory == true
         run: python scripts/inventory_samrad_snapshots.py
       - name: Upload read-only inventory report
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_archive_inventory == true
         uses: actions/upload-artifact@v4
         with:
           name: samrad-snapshot-inventory-${{ github.run_id }}

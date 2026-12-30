@@ -3,11 +3,16 @@ from __future__ import annotations
 import json
 import sys
 import unittest
+import tempfile
+from unittest.mock import patch
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "data-platform" / "scripts"))
+import build_harvest_event_bundle as builder
 from build_harvest_event_bundle import build_bundle, build_samrad_history  # noqa: E402
 from validate_event_bundle import SCHEMA, validate_bundle  # noqa: E402
 
@@ -177,6 +182,46 @@ class HarvestEventBundleTests(unittest.TestCase):
         ])
         self.assertEqual((len(runs), len(observations)), (1, 1))
         self.assertEqual(events[0]['last_observed_at'], '2026-11-02T11:00:00Z')
+
+    def test_strict_history_gate_blocks_previously_eligible_gaps(self):
+        for mutation in ("negative", "bool", "naive_time", "extra_layer"):
+            with self.subTest(mutation=mutation):
+                snapshot = self.samrad_fixture()
+                if mutation == "negative":
+                    snapshot["counts"]["points"].update(pages=1, records_fetched_in_envelope=-1, records_outside_scope=-1)
+                elif mutation == "bool":
+                    snapshot["counts"]["points"]["pages"] = True
+                elif mutation == "naive_time":
+                    snapshot["checked_at"] = "2026-11-02T11:00:00"
+                else:
+                    snapshot["layers"]["unknown"] = {}
+                self.assertTrue(builder.samrad_snapshot_legacy_complete(snapshot))
+                self.assertFalse(builder.samrad_snapshot_is_complete(snapshot))
+                with self.assertRaisesRegex(ValueError, "compatibility HOLD"):
+                    build_samrad_history([("synthetic", snapshot)])
+
+    def test_strict_gate_rejects_partial_without_compatibility_hold(self):
+        snapshot = self.samrad_fixture()
+        snapshot["status"] = "partial"
+        self.assertFalse(builder.samrad_snapshot_legacy_complete(snapshot))
+        self.assertFalse(builder.samrad_history_eligibility(snapshot))
+        self.assertEqual(build_samrad_history([("synthetic", snapshot)]),
+                         ([], [], [], [], []))
+
+    def test_history_compatibility_hold_keeps_previous_bundle(self):
+        snapshot = self.samrad_fixture()
+        snapshot["counts"]["points"]["pages"] = True
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "bundle.json"
+            path.write_bytes(b"synthetic previous")
+            with patch.object(builder, "OUT", path), patch.object(builder, "load_json", return_value={}), \
+                 patch.object(builder, "load_samrad_snapshot_archive", return_value=[("synthetic", snapshot)]), \
+                 patch.object(builder, "build_bundle", side_effect=lambda *args: build_samrad_history(args[-1])), \
+                 redirect_stderr(StringIO()) as err:
+                self.assertEqual(builder.main(), 1)
+            self.assertIn("compatibility HOLD", err.getvalue())
+            self.assertEqual(path.read_bytes(), b"synthetic previous")
+            self.assertEqual(list(Path(temp).iterdir()), [path])
 
     def test_duplicate_samrad_snapshot_is_not_double_counted(self):
         snapshot = self.samrad_fixture()
