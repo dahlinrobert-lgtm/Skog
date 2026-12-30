@@ -1,3 +1,7 @@
+### Skogsstyrelsen S3c1 — samråd collector completeness (2026-12-30)
+
+[S3c1](SKOGSSTYRELSEN_DAILY_SNAPSHOT_TRIAGE_20261230.md): #2711 hosted PR och push bekräftat live skipped. Strikt collector/manifest-kandidat integrerad; partial exit 1 före write. 16 + 6 lokala syntetiska testmetoder PASS; full hosted suite och merge krävs, history gate/atomisk pointer kvar. Ingen datahämtning eller kundvisning; transport HOLD.
+
 ### Skogsstyrelsen S3b — PR/push-isolering (2026-12-30)
 
 [S3b](SKOGSSTYRELSEN_DAILY_SNAPSHOT_TRIAGE_20261230.md): samråd daglig, återvätning och månadsvis audit föreslås begränsa live-steg till main schedule/dispatch; tester/cron oförändrade. 770 offline matrisfall + 5 återvätningstester PASS; hosted verifiering och merge krävs innan effekt på main. Ingen ny data eller transportåtgärd, HOLD kvar.
