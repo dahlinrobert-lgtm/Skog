@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - "scripts/samrad_compatibility_audit.py"
+      - "scripts/samrad_legacy_presence.py"
       - "tests/test_samrad_compatibility_audit.py"
       - "docs/snapshot-rehearsals/samrad-s3d-pins-20261230.json"
       - ".github/workflows/samrad-pinned-compatibility-audit.yml"
