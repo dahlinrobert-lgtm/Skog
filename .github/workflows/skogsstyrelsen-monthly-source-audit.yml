@@ -7,6 +7,8 @@ on:
       - ".github/workflows/skogsstyrelsen-monthly-source-audit.yml"
       - "scripts/collect_samrad.py"
       - "scripts/samrad_completeness.py"
+      - "scripts/samrad_snapshot_state.py"
+      - "tests/test_samrad_snapshot_state.py"
       - "scripts/snapshot_completed.py"
       - "scripts/completed_snapshot_store.py"
       - "skogskoll/scripts/probe-source.mjs"
@@ -42,6 +44,7 @@ jobs:
       - name: Test Samråd collector and completed snapshot archive
         run: |
           python -m unittest discover -s tests -p 'test_collect_samrad.py' -v
+          python -m unittest discover -s tests -p 'test_samrad_snapshot_state.py' -v
           python -m unittest discover -s tests -p 'test_completed_snapshot_store.py' -v
       - name: Collect complete Samråd pilot layers
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')

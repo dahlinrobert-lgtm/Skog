@@ -22,6 +22,7 @@ from shapely.geometry import Point, shape
 from shapely.ops import transform
 
 from samrad_completeness import assess
+from samrad_snapshot_state import create_archive
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "config" / "area.json"
@@ -171,12 +172,7 @@ def atomic_write_json(path: Path, value: dict[str, Any]) -> None:
 
 
 def write_snapshot(path: Path, value: dict[str, Any]) -> int:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_bytes(gzip.compress(payload, mtime=0))
-    os.replace(temporary, path)
-    return path.stat().st_size
+    return create_archive(path, value)
 
 
 def collect(config: dict[str, Any], session: requests.Session | None = None) -> dict[str, Any]:
