@@ -45,7 +45,7 @@ jobs:
           pins_match=false
           if [[ "$REQUEST_REF" == "refs/heads/main" ]]; then branch_match=true; fi
           if [[ "$CONFIRM" == "true" ]]; then confirmation=true; fi
-          if [[ "$APPROVED_COMMIT" == "7f2cd586b69884caf078862aadbb8d99432e0ca3" ]]; then execution_commit_match=true; fi
+          if [[ "$APPROVED_COMMIT" == "bd5bdf2e82446316c715ac1ef387c0ca47235482" ]]; then execution_commit_match=true; fi
           if [[ "$APPROVED_PINS" == "921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287" ]]; then pins_match=true; fi
           printf 'branch_match=%s\nconfirmation=%s\nexecution_commit_match=%s\npins_match=%s\n' "$branch_match" "$confirmation" "$execution_commit_match" "$pins_match"
           if [[ "$branch_match" != true || "$confirmation" != true || "$execution_commit_match" != true || "$pins_match" != true ]]; then
@@ -54,7 +54,7 @@ jobs:
           fi
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && '7f2cd586b69884caf078862aadbb8d99432e0ca3' || github.sha }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'bd5bdf2e82446316c715ac1ef387c0ca47235482' || github.sha }}
           persist-credentials: false
           sparse-checkout: |
             scripts
@@ -62,7 +62,7 @@ jobs:
             docs/snapshot-rehearsals
       - name: Verify immutable checkout for manual audit
         if: github.event_name == 'workflow_dispatch'
-        run: test "$(git rev-parse HEAD)" = "7f2cd586b69884caf078862aadbb8d99432e0ca3"
+        run: test "$(git rev-parse HEAD)" = "bd5bdf2e82446316c715ac1ef387c0ca47235482"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -70,19 +70,19 @@ jobs:
         run: python -B -m unittest discover -s tests -p test_samrad_compatibility_audit.py -v
   audit:
     needs: tests
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_archive_audit == true && inputs.approval_commit_sha == '7f2cd586b69884caf078862aadbb8d99432e0ca3' && inputs.approval_pins_sha256 == '921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_archive_audit == true && inputs.approval_commit_sha == 'bd5bdf2e82446316c715ac1ef387c0ca47235482' && inputs.approval_pins_sha256 == '921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '7f2cd586b69884caf078862aadbb8d99432e0ca3'
+          ref: 'bd5bdf2e82446316c715ac1ef387c0ca47235482'
           persist-credentials: false
           sparse-checkout: |
             scripts
             docs/snapshot-rehearsals
       - name: Verify immutable checkout for manual audit
-        run: test "$(git rev-parse HEAD)" = "7f2cd586b69884caf078862aadbb8d99432e0ca3"
+        run: test "$(git rev-parse HEAD)" = "bd5bdf2e82446316c715ac1ef387c0ca47235482"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
