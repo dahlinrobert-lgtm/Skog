@@ -30,3 +30,54 @@ Tidigare oberoende evidens i källstatus: [nätverksprobe #3](https://github.com
 4. **S5:** efter verifierad transport och fullständighetskontrakt, ett avgränsat samrådsprov först, därefter planerade avverkningsanmälningar enligt tidigare vinterprioritet och explicit privacy-gate; återvätningsavtal, brända ytor och laser därefter. Utförda avverkningar fortsatt lägre vinterprioritet. Ingen automatisk backfill eller kundpublicering.
 
 S1 status: read-only revision PASS, transport/recovery HOLD. S2 kan börja utan privat dator. 
+
+## S2: offline completeness-, metadata- och triggerrevision (2026-12-30)
+
+#2706 verifierad mergad, main `fc644bbb46d656d0caaf04e75b62f56c1dfa3813`. Aktuell kod och metadata kontrollerade på denna commit; inga rådatablobbar, nätverksprober, workflow-dispatcher eller källanrop. S1:s tidigare uppgift om bred regional monitor push-trigger är **historisk**, inte aktuell: nuvarande `.github/workflows/monitor.yml` har enbart workflow_dispatch, main och confirm_network_ready == true. Regional HOLD kvarstår.
+
+### Senast synlig arkiv-/manifestidentitet på main
+
+| Källa | Metadataobservation | Arkiv-/historikidentitet (Git blob SHA, bytes; inte verifierad payload-SHA256) |
+|---|---|---|
+| Samråd | 2026-12-23 14:05:29 UTC, success, complete_for_configured_scope, source_total_reconciled=false, 0 punkter / 9 linjer / 12 ytor i pilotscope; 45 daterade arkivfiler | `data/samrad_snapshots/samrad_20261223T140529Z.json.gz`, 400414 B, Git blob aa7e92d850e868b51147b7a59671c6bceefed4d4; manifest anger SHA256 1a7b353fe620451ee8650f37b5eec5e43ec2d023f10d18829a602e10f3dec317, ej omberäknad. Manifestets path/bytes matchar katalogmetadata. |
+| Återvätningsavtal | inget latest-report.json på main; tidpunkt och fullständighet ej verifierade | `data/skogsstyrelsen-atervatning/current.json.gz` 127832 B, 6dd32b4ed30d71c72c9e29bbd8251ce1e4be0c88; history/events.jsonl 492360 B, 9bb4aa9b8eb5efc34f5965870229f168aa693e33 |
+| Brända ytor | latest-report 2026-12-02 00:23:09 UTC, 1751 förväntade/returnerade, inga missing/unexpected IDs, 0 ändringar | `data/skogsstyrelsen-brandomraden/current.json.gz` 837977 B, 2e06b6e6aecf79bd2834aa47ac19aa78bd68824; history/events.jsonl 7342 B, 4c99b1a77aa3bd58fdc6b67368d8a67ba1f6cc59. Report saknar arkivhashbindning. |
+| Laser | latest.json 2026-11-26 16:27:20 UTC, 146637 features, initial_baseline, previous_snapshot=null | `data/skogsstyrelsen/laser_scan_metadata/snapshots/20261126T162720Z_53946c72a00f.json.gz` 6498496 B, 55ea606456596b5d5ecd6da6baa223dc96cd230e; exakt namn matchar latest.json. |
+
+Metadata är inte bevis för färsk data, byteintegritet, faktisk fullständighet eller rättigheter. Laser write/PR endast vid ändrat innehåll, så latest.json är *senast arkiverad ändring*, inte nödvändigtvis senaste lyckade poll. Brända ytor rapport kan vara senare än oförändrad current; återvätning publicerar inte rapporten i git add-listan. Bevara samtliga original, inga ersättningar eller inferred deletions.
+
+### Verifierade exekveringsgränser (aktuell main)
+
+| Workflow | PR | Push | Schedule / dispatch | Publiceringsväg |
+|---|---|---|---|---|
+| collect-samrad.yml | tester | main + matchande paths: live | live | automatiserad data-PR, non-PR |
+| skogsstyrelsen-monthly-source-audit.yml | tester | ingen | live, även samråd | automatiserad data-PR |
+| skogsstyrelsen-rewetting-archive.yml | **tester + liveinsamling** | ingen | live | direkt main-push endast på main; always report artifact även PR |
+| skogsstyrelsen-burn-area-archive.yml | tester, insamling/artifact skip | ingen | live | data-PR endast main |
+| poll-skogsstyrelsen-scan-metadata.yml | ingen | ingen | live | data-PR vid changed |
+| monitor.yml | ingen | ingen | endast dispatch, main + bekräftelse | separat gated, HOLD |
+
+301 workflow-filnamn inventerade, inte alla workflowinnehåll verifierade; ingen global garanti för sökvägsisolering. Samråds workflow har både daglig och månadsvis live-väg, inkludera båda i framtida isoleringskontroll. Skilj test, insamling, bulkpublicering och rättighetsgräns.
+
+### S2 syntetisk diagnostik: 7/7 förväntade observationer (inte 7 korrekta beteenden)
+
+Python AST-extraktion av exakt main-funktioner `timestamp`, `samrad_snapshot_is_complete` (scripts/build_harvest_event_bundle.py) och `build_small_manifest` (scripts/collect_samrad.py), utan att importera hela insamlaren, läsa källpayload eller nätverksåtkomst. En syntetisk trelagers nollbaslinje, isolerade mutationer, inga riktiga poster. Utfall:
+
+| Fall | Historikgate | Manifest status |
+|---|---|---|
+| giltigt tomma lager | true | success |
+| partial lager | false | partial |
+| geometry_error=1 | false | partial |
+| fetched=1, pages=1, in/out=0 | false | **success (gap)** |
+| fetched=-1, outside=-1, pages=1 | **true (gap)** | **success (gap)** |
+| pages=True | **true (gap)** | **success (gap)** |
+| top-level status=partial, lager success | false | **success (gap)** |
+
+Historikbyggaren skippar snapshots som historikgaten avvisar, och bygger stabila versioner utan att tolka frånvaro som cancellation/deletion/completion. Men manifestgaten är svagare än historikgaten; båda accepterar vissa ogiltiga typer/värden. Collector main skriver latest/manifest och returnerar 0 om collect returnerar normalt även med partial status. Därför är partial-diagnostik inte strikt skild från latest. Ingen påvisad faktisk falsk borttagning eller felaktig aktuell snapshot; detta är syntetiskt reproducerade risker. Ingen full integrerad testsvit körd.
+
+### Nästa S3, inom fortsatt jobb-PC/offline-gräns
+
+S3a: separat syntetiskt regressionstest med de sju fallen och strikt icke-negativa heltal (bool exkluderas), scope/lager-/count-rekonsiliering, top-level success och samstämmiga manifest/history-gates. Bevara legitimt tomt lager. Första isolerade test-PR ska inte ändra live-collector, publiceringsfiler eller trigga samråd-push; inventera samtliga relevanta workflow-paths innan placering (alternativt rent lokal testrepetition innan PR).
+S3b: nominera liten separat workflow-PR: återvätning insamling/report endast schedule eller explicit main dispatch, PR endast tests; samråd push endast tests (behåll cron, manuell main dispatch, månadsgräns). Kontrollera event/ref-matris och befintliga tester utan att dispatcha, ingen uppstart/ny liveprobe. Förändringen kräver verifierad triggerscope och review/merge; inga sådana ändringar i S2.
+S3c: skilj last_attempt, last_success och last_complete_archive från källans publiceringstid; fail/partial explicit diagnostik utan att flytta senaste giltiga baslinje, inga false deletes eller retroaktiva larm. Testa syntetiskt med stale success och första baslinje, därefter S4 separat godkännande.
+S2 metadata-/triggerrevision genomförd, syntetisk diagnostik reproducerad; gates ej reparerade, transport/real-data HOLD. 
