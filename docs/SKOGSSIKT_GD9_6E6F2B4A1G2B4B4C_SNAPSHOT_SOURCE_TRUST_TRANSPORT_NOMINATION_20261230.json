@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "task_id": "GD9.6e6f.2b.4a.1g2b.4b.4c",
+  "kind": "DOCUMENTARY_NOMINATION_ONLY",
+  "base_main": "b709af619a780d68f1b73bf0a9f3218800bddc52",
+  "reference_pins": [
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1G2B4B4A_SNAPSHOT_MANIFEST_CONTRACT_V1.json",
+      "sha": "a973b63d6646a7c3e98aece6c18a7d747f2b8a3a"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1G2B4B4B5_SNAPSHOT_MANIFEST_JOINT_REVIEW_20261230.md",
+      "sha": "55afe08c9a587df5a9ae1b6de637937c19665edb"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1G2B4B4B6_SNAPSHOT_MANIFEST_IDENTITY_GAP_20261230.md",
+      "sha": "4c3f6865cf67f45d5e8038cbce82ab8a79d5a9ee"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1G2B4B3A1_UCRT64_SNAPSHOT_ROUTE_REVIEW_20261229.md",
+      "sha": "8193a75a417b27a2e6b96633bf423274e8d4d85f"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1G1_PACKAGE_SCOPE_SPEC_V1.json",
+      "sha": "795512ffd63e9082661aaf95e9324a5a2194417e"
+    },
+    {
+      "path": "scripts/source_acquisition_policy_rehearsal.py",
+      "sha": "1d72652215f4d8b14282522f58e25912b6bcfa63"
+    },
+    {
+      "path": "scripts/source_acquisition_transport_rehearsal.py",
+      "sha": "37fe1cab0df3b8122dca681f5804db277b46865c"
+    },
+    {
+      "path": "scripts/source_acquisition_https_rehearsal.py",
+      "sha": "3f2c71d5c9edec41da399e6e12b15c984c55fb9f"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1G2B4B2_UCRT64_CLOSURE_TRUST_REVIEW_20261229.md",
+      "sha": "06f3d6fb2c7531c50bad91714d2452b139376fa0"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1G2B4B1_UCRT64_TRUST_PRIORITY_METADATA_20261229.md",
+      "sha": "386da15096cef3160f96d37d270020f0bf0a05d2"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1G2B4A_UCRT64_METADATA_OBSERVATION_20261229.md",
+      "sha": "4a9ad132335d430fc54e8e181e6ba205dd5b95a9"
+    }
+  ],
+  "candidate": {
+    "publisher_lead": "MSYS2",
+    "channel_lead": "ucrt64",
+    "target_architecture_lead": "x86_64",
+    "crt_lead": "UCRT",
+    "selected": false
+  },
+  "historical_catalog": {
+    "consumed_url_slots": 18,
+    "observed_catalog_identities": 14,
+    "name_nodes": 18,
+    "declared_edges": 29,
+    "unresolved_names": [
+      "cc-libs",
+      "gettext-runtime",
+      "zlib",
+      "zstd"
+    ],
+    "not_a_verified_index": true
+  },
+  "synthetic": {
+    "covered": 15,
+    "partial": 7,
+    "not_run": 0,
+    "historical_test_methods": 133,
+    "actual_qualification": false
+  },
+  "proposed_documentary_gate": {
+    "id": "4b.4c.1",
+    "status": "OWNER_APPROVAL_REQUIRED",
+    "roster_status": "UNVERIFIED_DOCUMENTATION_URL_HYPOTHESES_NOT_ACTUAL_SNAPSHOT_OBJECTS",
+    "roster": [
+      {
+        "id": "S01",
+        "url": "https://www.msys2.org/docs/repos-mirrors/",
+        "purpose": "Publisher documentation: repository/mirror retention, immutable snapshot or historical index availability and naming."
+      },
+      {
+        "id": "S02",
+        "url": "https://www.msys2.org/docs/package-management/",
+        "purpose": "Publisher documentation: package manager, repository and version/provider semantics; any explicit historic snapshot support."
+      },
+      {
+        "id": "S03",
+        "url": "https://man.archlinux.org/man/pacman.conf.5.en",
+        "purpose": "Upstream documentary lead: repository signature policy, index/package coverage; not MSYS2-specific proof."
+      },
+      {
+        "id": "S04",
+        "url": "https://man.archlinux.org/man/vercmp.8.en",
+        "purpose": "Upstream documentary lead: epoch/pkgrel comparison; not proof of exact MSYS2 version/provider resolution."
+      }
+    ],
+    "max_tool_level_url_slots": 4,
+    "max_minutes": 15,
+    "incremental_cost_sek": 0,
+    "retry": false,
+    "follow_links": false,
+    "search": false,
+    "fallback": false,
+    "downloads": false,
+    "hard_wire_cap_bytes": null,
+    "atomic_version_binding": false,
+    "authorised_requests_now": 0
+  },
+  "actual_selected": {
+    "source_tree": null,
+    "runtime": null,
+    "toolchain": null,
+    "sdk": null,
+    "immutable_build_environment": null,
+    "distribution_channel": null,
+    "publisher": null,
+    "signature_policy": null,
+    "package_sha256": null,
+    "independent_builder": null,
+    "independent_reviewer": null,
+    "phase_plan": null,
+    "grant": null,
+    "kill_reap_cleanup_budget_ms": null,
+    "hard_wire_cap_bytes": null,
+    "execution_budget": null
+  },
+  "actual_evidence": {
+    "index_verified": false,
+    "package_verified": false,
+    "graph_resolved": false,
+    "build_qualified": false,
+    "runtime_qualified": false,
+    "authenticated_provenance": false,
+    "custody_verified": false
+  },
+  "transport": {
+    "exact_object_roster": null,
+    "allowed_destinations": null,
+    "max_requests": null,
+    "hard_wire_cap_bytes": null,
+    "body_cap_bytes": null,
+    "deadline_ms": null,
+    "disk_cap_bytes": null,
+    "process_cap": null,
+    "kill_reap_cleanup_budget_ms": null,
+    "cost_cap_minor_units": null,
+    "grant_id": null,
+    "grant_expiry_utc_epoch": null
+  },
+  "permissions": {
+    "build": false,
+    "download": false,
+    "install": false,
+    "owner_execution": false,
+    "external_review": false,
+    "provider_access": false,
+    "private_data": false,
+    "publication": false,
+    "actual_external_metadata": false,
+    "live_acquisition": false,
+    "signature_verification": false
+  },
+  "decision": "HOLD",
+  "on_missing_or_ambiguous_snapshot": "HOLD_AND_RETURN_TO_OWNER_NO_AUTOMATIC_DISCOVERY"
+}
