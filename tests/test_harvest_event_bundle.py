@@ -223,6 +223,28 @@ class HarvestEventBundleTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), b"synthetic previous")
             self.assertEqual(list(Path(temp).iterdir()), [path])
 
+    def test_committed_builder_uses_only_explicit_membership(self):
+        rows = [("data/samrad_snapshots/samrad_20261102T110000Z.json.gz", self.samrad_fixture())]
+        proof = {"rows": rows, "baseline_only": True, "publication_authorized": False}
+        with patch("scripts.samrad_committed_history.read_committed_history", return_value=proof), \
+             patch.object(builder, "load_samrad_snapshot_archive", side_effect=AssertionError("glob forbidden")):
+            result = builder.build_bundle_from_committed_history(self.fixture(), {})
+        self.assertEqual(len(result["bundle"]["source_runs"]), 2)
+        self.assertEqual(len(result["bundle"]["events"]), 2)
+        self.assertTrue(result["membership"]["baseline_only"])
+        self.assertFalse(result["publication_authorized"])
+
+    def test_committed_builder_hold_does_not_build_or_fall_back(self):
+        for result in (ValueError("pending intent"), {"rows": []}):
+            with self.subTest(result=result), \
+                 patch("scripts.samrad_committed_history.read_committed_history",
+                       side_effect=result if isinstance(result, Exception) else None,
+                       return_value=result), \
+                 patch.object(builder, "build_bundle") as build:
+                with self.assertRaises(ValueError):
+                    builder.build_bundle_from_committed_history(self.fixture(), {})
+                build.assert_not_called()
+
     def test_duplicate_samrad_snapshot_is_not_double_counted(self):
         snapshot = self.samrad_fixture()
         path = 'data/samrad_snapshots/samrad_20261102T110000Z.json.gz'

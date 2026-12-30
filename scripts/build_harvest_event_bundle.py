@@ -607,6 +607,25 @@ def build_bundle(
     }
 
 
+def build_bundle_from_committed_history(
+    latest: dict[str, Any], history: dict[str, Any] | None = None, **committed_inputs
+) -> dict[str, Any]:
+    """Explicit candidate entry point; no legacy fallback, output write or notification.
+
+    Not invoked by main or either scheduled producer. Caller must independently
+    qualify the seed, durable ledger/tail/head and local baseline pins.
+    """
+    from scripts.samrad_committed_history import read_committed_history
+
+    proof = read_committed_history(**committed_inputs)
+    rows = proof["rows"]
+    if not rows:
+        raise ValueError("Committed Samråd history missing; refusing legacy fallback.")
+    bundle = build_bundle(latest, history, samrad=None, samrad_snapshots=rows)
+    return {"bundle": bundle, "membership": {k: v for k, v in proof.items() if k != "rows"},
+            "publication_authorized": False}
+
+
 def main() -> int:
     latest = load_json(LATEST)
     if not isinstance(latest, dict):
