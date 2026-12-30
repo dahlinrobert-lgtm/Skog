@@ -9,7 +9,7 @@
 | Fråga | Auktoritativ källa | Vad den används till |
 |---|---|---|
 | Vad ska vi arbeta med nu? | [Prioriterad backlogg](PROJECT_BACKLOG.md) | PM-ID, prioritet, nästa steg, delmål och beroenden. |
-| Vad har senast ändrats? | [AI_HANDOVER](AI_HANDOVER.md) | Revisionsnära evidens, blockerare och konkret nästa steg. |
+| Vad har senast ändrats? | [AI_HANDOVER](AI_HANDOVER.md) | Stabil routing till arbetsområdesvis evidens, blockerare, nästa steg och arkiv. |
 | Hur går det i drift? | [Autentiserad projektledarvy](https://dahlinrobert-lgtm.github.io/Skog/project-manager/) | Senast verifierad inventory; kontrollera observationstid och fullständighet. |
 | Hur ser kundproduktens mål ut? | [V1-specifikation](SKOGSSIKT_V1_SPECIFICATION.md) och [releaseplan](PRODUCT_RELEASE_ROADMAP.md) | Kundresan, funktioner, lanseringsgrindar och releaseordning. |
 | Vilka data får användas och visas? | [Källstatus](SKOGSKOLL_SOURCE_STATUS.md), [dataöversikt](SKOGSKOLL_DATA_OVERVIEW.md), relevanta rättighetsbeslut | Exakt produkt/lager, tekniskt läge, fullständighet, historik och separata rättighetsgrindar. |
@@ -32,7 +32,7 @@ Dessa är läsanvisningar och en daterad kontrollpunkt, inte duplicerade PM-stat
 1. **Orientera:** läs AGENTS, obligatorisk projektstatus och relevanta öppna PR/AI-utkast. Stäm av parallellt arbete.
 2. **Välj:** ett avgränsat PM-ID/delmål eller klarerat förbättringsuppdrag; ange ansvarig utförare, nästa konkreta åtgärd, blockerare och redan godkänd omfattning. Skapa inte en andra uppgift för samma mål.
 3. **Genomför:** separat branch/PR, bevara original, verifiera relevanta tester/evidens; ingen ändrad prioritet, merge eller liveåtgärd utan erforderligt mandat.
-4. **Följ upp:** uppdatera enbart den auktoritativa källan för status och AI_HANDOVER när faktisk status ändras. Dashboard följer ordinarie inventory. Granskningsförslag förblir utkast tills oberoende bedömning och ägarbeslut.
+4. **Följ upp:** uppdatera enbart den auktoritativa källan för status och relevant arbetsområdesfil via AI_HANDOVER-indexet när faktisk status ändras. Indexet ändras endast vid routing/gemensamt beslut. Dashboard följer ordinarie inventory. Granskningsförslag förblir utkast tills oberoende bedömning och ägarbeslut.
 
 **Acceptans för förenklingen:** följ länkarna och hitta ägare, aktuellt PM-ID/nästa P0-åtgärd, blockerande grind och evidens utan att behöva läsa historiken nedan. En oberoende tidsmätning/ägaracceptans återstår. Ändringen behandlar [Mistrals O-01 i rapport 002](https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews/pull/3): befintlig AGENTS, dashboard och backlogg återanvänds; rapporten stängs inte och övriga observationer dispositioneras separat.
 

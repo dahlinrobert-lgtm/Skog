@@ -6,7 +6,7 @@ Detta är den gemensamma ingången för AI-utvecklare och AI-konsulter i **dahli
 
 GitHub `main` är auktoritativt. [Projektöversikten](docs/PROJECT_STATUS.md) visar var ansvar, arbetsfokus och evidens hittas; den ersätter inte obligatorisk läsning. Kontrollera aktuell commit-SHA, relevanta öppna PR och eventuell parallell utveckling. Läs senaste relevanta innehåll i huvudkällorna:
 
-- [AI_HANDOVER.md – senaste överlämning och nästa steg](docs/AI_HANDOVER.md)
+- [AI_HANDOVER.md – stabilt överlämningsindex, relevanta arbetsområdesfiler och historik](docs/AI_HANDOVER.md)
 - [SKOGSKOLL_SOURCE_STATUS.md – källstatus](docs/SKOGSKOLL_SOURCE_STATUS.md)
 - [SKOGSKOLL_DATA_OVERVIEW.md – data, historik och rättigheter](docs/SKOGSKOLL_DATA_OVERVIEW.md)
 - [PROJECT_MANAGER_RULES.md – projektregler och mandat](docs/PROJECT_MANAGER_RULES.md)
@@ -14,7 +14,7 @@ GitHub `main` är auktoritativt. [Projektöversikten](docs/PROJECT_STATUS.md) vi
 - [PROJECT_ROADMAP.md – utvecklingsordning](docs/PROJECT_ROADMAP.md)
 - [PROJECT_DECISIONS.md – dokumenterade beslut](docs/PROJECT_DECISIONS.md)
 
-För huvud-AI eller behörig utförare: använd GitHub-integrationen när tillgänglig; hämta de tre första dokumenten från aktuell main och relevanta runbooks innan utvecklingsarbete. Läs befintlig kod, tester och faktiskt körresultat. Äldre chattar/lokala kopior är inte auktoritativa. 
+För huvud-AI eller behörig utförare: använd GitHub-integrationen när tillgänglig; hämta de tre första dokumenten från aktuell main, följ AI_HANDOVER-indexet till relevanta arbetsområdesfiler och läs relevanta runbooks innan utvecklingsarbete. Läs den pinnade/arkiverade äldre handovern vid behov av historisk evidens; inte rutinmässigt hela arkivet. Läs befintlig kod, tester och faktiskt körresultat. Äldre chattar/lokala kopior är inte auktoritativa. 
 
 För huvud-AI/behörig utförare vid frågor om filer eller lagring: börja med [STORAGE_INVENTORY.md](docs/STORAGE_INVENTORY.md) och senaste tillgängliga godkända privata inventeringsrapport (OD-10/PC-02). Kontrollera tid, täckning och kompletthet; molnlistning/logisk storlek bevisar inte fysisk lokal tillgänglighet. Vid otillgänglig, gammal eller otillräcklig rapport: unknown med tydlig blockerare, aldrig gissning. Fråga Robert först när dokumentation och tillåten inventering inte räcker och ett faktiskt beslut/åtkomst krävs. Ingen extern konsult får därigenom ny åtkomst. Inga privata rapporter, sökvägar eller rådata i publikt repo; ingen filhydrering eller ny skanning genom denna regel.
 
@@ -49,8 +49,8 @@ Huvud-AI och särskilt godkänd utförare arbetar enligt befintliga projektregle
 
 ## 4. Leverera och lämna tillbaka
 
-Svara på svenska. Redovisa task-ID, bascommit, verklig läsning, ändrade filer/diff, testkommando och faktiska resultat, begränsningar, förbrukning om känd, öppna risker och nästa steg. Okänd usage/version förblir okänd. Externt AI-resultat är ett utkast tills separat granskning enligt konsultpolicyn; Robert kan utse en annan granskare om ChatGPT inte är tillgängligt. Behörig utförare uppdaterar berörda MD-filer och AI_HANDOVER på separat PR när projektstatus ändras. Ingen ny uppgift startas automatiskt.
+Svara på svenska. Redovisa task-ID, bascommit, verklig läsning, ändrade filer/diff, testkommando och faktiska resultat, begränsningar, förbrukning om känd, öppna risker och nästa steg. Okänd usage/version förblir okänd. Externt AI-resultat är ett utkast tills separat granskning enligt konsultpolicyn; Robert kan utse en annan granskare om ChatGPT inte är tillgängligt. Behörig utförare uppdaterar berörda MD-filer och rätt arbetsområdesfil i docs/handover/ på separat PR när projektstatus ändras. AI_HANDOVER.md är stabilt index och ändras bara vid ny routing/gemensamt beslut; uppdatera inte centralfilen rutinmässigt. Bevara tidigare revisioner, länka detaljerad evidens, samordna samma arbetsområdesfil och centrala käll-/datafiler före publicering. Följ migrations- och legacy-PR-reglerna i docs/handover/MIGRATION.md. Ingen ny uppgift startas automatiskt.
 
 ## 5. Hitta instruktionerna i olika AI-verktyg
 
-Detta är den gemensamma startfilen; CLAUDE.md och GEMINI.md importerar den utan egna regelverk. De stora statusfilerna importeras inte automatiskt. Webbchattar kan sakna repoåtkomst eller automatisk inläsning: Robert hänvisar då uttryckligt till denna fil och lämnar bara klarerade utdrag om länken inte kan läsas. Instruktionsfiler styr orientering men är inte autentiserad auktorisation eller tekniskt åtkomstskydd.
+Detta är den gemensamma startfilen; CLAUDE.md och GEMINI.md importerar den utan egna regelverk. Statusfilerna och relevanta arbetsområdesfiler importeras inte automatiskt. Webbchattar kan sakna repoåtkomst eller automatisk inläsning: Robert hänvisar då uttryckligt till denna fil och lämnar bara klarerade utdrag om länken inte kan läsas. Instruktionsfiler styr orientering men är inte autentiserad auktorisation eller tekniskt åtkomstskydd.

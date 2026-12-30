@@ -110,7 +110,7 @@ Använd vägledande prioritet: `(2×P + 2×B + U + E) / I`. Poängen är besluts
 
 ## 6. Arbetsflöde
 
-1. Läs `AI_HANDOVER.md`, `SKOGSKOLL_SOURCE_STATUS.md`, `SKOGSKOLL_DATA_OVERVIEW.md` och relevanta runbooks.
+1. Läs `AI_HANDOVER.md` (stabilt index), relevanta `docs/handover/*.md`, `SKOGSKOLL_SOURCE_STATUS.md`, `SKOGSKOLL_DATA_OVERVIEW.md` och relevanta runbooks. Läs `AI_HANDOVER_HISTORY.md` vid behov av äldre evidens.
 2. Kontrollera GitHub main, relevanta issues/PR och senaste Actions-resultat.
 3. Identifiera skillnader mellan dokumenterad plan och faktisk implementation.
 4. Lägg till eller uppdatera uppgifter med källa/evidens, acceptanskriterier, beroenden, risk och nästa konkreta steg.
@@ -126,7 +126,7 @@ När projektstatus ändras ska projektledaren bedöma och vid behov uppdatera:
 - `PROJECT_ROADMAP.md`
 - `PROJECT_DECISIONS.md`
 - `PROJECT_DEPENDENCIES.md`
-- `AI_HANDOVER.md`
+- Relevant `docs/handover/<arbetsområde>.md` vid faktisk statusändring; `AI_HANDOVER.md` endast vid routing/gemensamt beslut. `AI_HANDOVER_HISTORY.md` är oföränderlig historik.
 - `STORAGE_INVENTORY.md` när viktiga filer, datamängder eller lagringsplatser tillkommer/flyttas/ändras.
 
 Kopiera inte hela tekniska runbooks till projektledardokumenten. Länka till auktoritativa underlag.
