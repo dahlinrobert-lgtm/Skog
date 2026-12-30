@@ -20,6 +20,11 @@ from pyproj import Transformer
 from shapely.geometry import Point, shape
 from shapely.ops import transform, unary_union
 
+if __package__:
+    from .samrad_completeness import assess
+else:
+    from samrad_completeness import assess
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 LATEST = DATA / "latest.json"
@@ -101,8 +106,8 @@ def municipality_key(props: dict[str, Any]) -> str | None:
 
 
 
-def samrad_snapshot_is_complete(snapshot: dict[str, Any]) -> bool:
-    """Accept only structurally complete successful snapshots for history."""
+def samrad_snapshot_legacy_complete(snapshot: dict[str, Any]) -> bool:
+    """Frozen pre-S3c2 eligibility predicate, only for detecting compatibility loss."""
     if snapshot.get("source_id") != SAMRAD_SOURCE or snapshot.get("status") != "success":
         return False
     if not timestamp(snapshot.get("checked_at")) or not str(snapshot.get("scope_hash") or "").strip():
@@ -145,6 +150,21 @@ def samrad_snapshot_is_complete(snapshot: dict[str, Any]) -> bool:
     return True
 
 
+def samrad_snapshot_is_complete(snapshot: dict[str, Any]) -> bool:
+    """Use exactly the same structural decision as the collector."""
+    return not assess(snapshot)
+
+
+def samrad_history_eligibility(snapshot: dict[str, Any]) -> bool:
+    """Reject partial attempts; halt a rebuild on previously eligible data loss."""
+    reasons = assess(snapshot)
+    if not reasons:
+        return True
+    if isinstance(snapshot, dict) and samrad_snapshot_legacy_complete(snapshot):
+        raise ValueError("Samråd history compatibility HOLD: " + ", ".join(reasons))
+    return False
+
+
 def load_samrad_snapshot_archive(directory: Path = SAMRAD_SNAPSHOTS) -> list[tuple[str, dict[str, Any]]]:
     """Read immutable dated snapshots; malformed archive files fail closed."""
     if not directory.exists():
@@ -181,7 +201,7 @@ def build_samrad_history(
     for snapshot_path, snapshot in sorted(snapshots, key=lambda row: timestamp(row[1].get("checked_at")) or ""):
         checked = timestamp(snapshot.get("checked_at"))
         scope_hash = str(snapshot.get("scope_hash") or "")
-        if not samrad_snapshot_is_complete(snapshot):
+        if not samrad_history_eligibility(snapshot):
             # Keep partial attempts out of history and, critically, out of absence reasoning.
             continue
         snapshot_digest = canonical_hash(snapshot)

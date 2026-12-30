@@ -230,6 +230,9 @@ def inventory_snapshot_files(directory: Path) -> tuple[list[dict[str, Any]], dic
         row["layer_diagnostics"] = layer_diagnostics(snapshot)
         row["production_gate_complete"] = builder.samrad_snapshot_is_complete(snapshot)
         row["reasons"] = eligibility_diagnostics(snapshot)
+        row["strict_reason_codes"] = list(builder.assess(snapshot))
+        row["legacy_gate_complete"] = builder.samrad_snapshot_legacy_complete(snapshot)
+        row["compatibility_hold"] = row["legacy_gate_complete"] and not row["production_gate_complete"]
         row["eligibility"] = "eligible" if row["production_gate_complete"] else "excluded"
         if row["production_gate_complete"]:
             for ids in row["layer_ids"].values():
@@ -273,6 +276,7 @@ def main() -> int:
         "eligible": sum(row["eligibility"] == "eligible" for row in rows),
         "excluded": sum(row["eligibility"] == "excluded" for row in rows),
         "unreadable": sum(row["eligibility"] == "unreadable" for row in rows),
+        "compatibility_hold": sum(bool(row.get("compatibility_hold")) for row in rows),
     }
     report = {
         "schema_version": 1,
@@ -291,7 +295,7 @@ def main() -> int:
         "bundle_case_events_not_in_eligible_archive": sorted(bundle_event_ids - eligible_event_ids),
         "snapshots": rows,
         "interpretation": [
-            "Only snapshots accepted by the unchanged production gate contribute archive IDs.",
+            "Only snapshots accepted by the strict production gate contribute archive IDs. A compatibility_hold means the history rebuild must stop; it is not evidence that existing events should disappear.",
             "Excluded, unknown, partial or unreadable snapshots are never absence evidence.",
             "A later absence is not evidence of cancellation, deletion, expiry or completed work.",
             "The comparison is limited to stable layer:ObjectId values represented in source_record_id."
