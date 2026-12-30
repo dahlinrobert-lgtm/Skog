@@ -51,16 +51,16 @@ jobs:
           python -m unittest discover -s tests -p 'test_collect_samrad.py' -v
           python -m unittest discover -s tests -p 'test_harvest_event_bundle.py' -v
       - name: Collect point, line and polygon layers
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: python scripts/collect_samrad.py
       - name: Build and validate combined harvest event bundle
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: |
           python scripts/build_harvest_event_bundle.py
           mkdir -p docs/data
           cp data/harvest_event_bundle.json docs/data/harvest_event_bundle.json
       - name: Create or update Samråd snapshot pull request
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ github.token }}

@@ -43,16 +43,16 @@ jobs:
           python -m unittest discover -s tests -p 'test_collect_samrad.py' -v
           python -m unittest discover -s tests -p 'test_completed_snapshot_store.py' -v
       - name: Collect complete Samråd pilot layers
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: python scripts/collect_samrad.py
       - name: Snapshot completed-harvest pilot layer
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: python scripts/snapshot_completed.py
       - name: Probe planned-harvest notification service
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: node skogskoll/scripts/probe-source.mjs
       - name: Create or update monthly snapshot pull request
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ github.token }}
@@ -77,7 +77,7 @@ jobs:
 
             Review the run logs and snapshot manifests before merging. This PR preserves source snapshots; it does not classify missing IDs as removals or completed felling and does not authorize customer display.
       - name: Upload planned-harvest probe report
-        if: always() && github.event_name != 'pull_request'
+        if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
         with:
           name: skogsstyrelsen-monthly-source-audit-${{ github.run_id }}

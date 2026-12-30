@@ -31,9 +31,10 @@ jobs:
       - name: Test collector
         run: python -m unittest discover -s tests -p 'test_skogsstyrelsen_rewetting_archive.py' -v
       - name: Collect and validate rewetting agreement polygons
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: python scripts/collect_skogsstyrelsen_rewetting.py
       - name: Publish snapshot and history
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -55,7 +56,7 @@ jobs:
           echo "Could not publish after three attempts." >&2
           exit 1
       - name: Upload collection report
-        if: always()
+        if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
         with:
           name: skogsstyrelsen-rewetting-report

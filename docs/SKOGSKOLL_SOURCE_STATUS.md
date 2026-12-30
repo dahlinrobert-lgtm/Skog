@@ -1,3 +1,7 @@
+### Skogsstyrelsen S3b — PR/push-isolering (2026-12-30)
+
+[S3b](SKOGSSTYRELSEN_DAILY_SNAPSHOT_TRIAGE_20261230.md): samråd daglig, återvätning och månadsvis audit föreslås begränsa live-steg till main schedule/dispatch; tester/cron oförändrade. 770 offline matrisfall + 5 återvätningstester PASS; hosted verifiering och merge krävs innan effekt på main. Ingen ny data eller transportåtgärd, HOLD kvar.
+
 ### Skogsstyrelsen S2 — snapshotmetadata och completeness (2026-12-30)
 
 [S2 revision](SKOGSSTYRELSEN_DAILY_SNAPSHOT_TRIAGE_20261230.md): samråd senast synliga manifest 23 dec complete för konfigurerad scope (ej source-total reconciliation); brand report 2 dec; laser initial baseline 26 nov (ej senaste poll); återvätning report saknas på main men current/history finns. Metadataidentitet endast, råpayload ej verifierad. Syntetisk diagnostik visar skillnad i manifest/history-gate samt negativa/boolean count-risker; ingen faktisk false-delete påvisad. S3a offline regression och S3b exekveringsisolering föreslagna, inga produktionsändringar; transport HOLD.
