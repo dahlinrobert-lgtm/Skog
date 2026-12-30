@@ -1,5 +1,7 @@
 # Kungjort ingestion directly to Azure Blob Storage
 
+> **Paused by owner decision (2026-12-30).** Proposed on this branch: no daily schedule and no live sync job on manual dispatch. The text below describes the historical collector and restart procedure, not authorization to start a new run. Preserve private archive and saved cursor; do not run the manual probe or migration without new owner approval.
+
 The active collector writes the raw document archive and change history directly to the private Azure containers. It does not write document text, cursors or raw response data to the public Git repository.
 
 ## Storage layout

@@ -54,8 +54,7 @@ on:
         required: true
         default: "500"
         type: string
-  schedule:
-    - cron: "23 4 * * *"
+  # Pilot ended by owner decision 2026-12-30; no scheduled collection.
 
 permissions:
   contents: read
@@ -67,6 +66,8 @@ concurrency:
 
 jobs:
   sync:
+    # While paused, only offline pull-request checks run. Manual dispatch skips this job.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
