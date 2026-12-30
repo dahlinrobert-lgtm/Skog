@@ -21,8 +21,7 @@ on:
         required: true
         default: "5"
         type: string
-  schedule:
-    - cron: "23 4 * * *"
+  # Pilot ended by owner decision 2026-12-30; no scheduled collection.
 
 permissions:
   contents: write
@@ -33,6 +32,8 @@ concurrency:
 
 jobs:
   sync:
+    # While paused, only offline pull-request checks run. Manual dispatch skips this job.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -123,7 +124,7 @@ jobs:
           echo "Could not publish Kungjort archive after five attempts." >&2
           exit 1
       - name: Upload run diagnostics
-        if: always()
+        if: always() && steps.readiness.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: kungjort-sync-diagnostics
