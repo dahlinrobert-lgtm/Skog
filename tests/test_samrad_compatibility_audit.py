@@ -9,6 +9,8 @@ from unittest.mock import Mock, patch
 
 from scripts.samrad_archive_receipt import canonical, sha, SOURCE, COUNTS, LAYERS
 from scripts.samrad_compatibility_audit import aggregate_audit, git_blob_id, github_reader, main, archive_rejection_groups
+from scripts.samrad_legacy_presence import qualify_legacy_presence, REVIEWED_WRITER_BLOB, UNOBSERVED
+from scripts.samrad_snapshot_reader import validate_complete_payload
 
 SCOPE = {"synthetic": True}
 SCOPE_HASH = sha(canonical(SCOPE))
@@ -195,6 +197,80 @@ class AuditTests(unittest.TestCase):
                  patch("scripts.samrad_compatibility_audit.github_reader") as reader, patch("builtins.print"):
                 self.assertEqual(main(), 1)
                 reader.assert_not_called()
+
+class LegacyPresenceTests(unittest.TestCase):
+    def make(self, change=None):
+        path, raw, _, _ = fixture(1)
+        payload = json.loads(gzip.decompress(raw))
+        for name in LAYERS:
+            layer, counts = payload["layers"][name], payload["counts"][name]
+            layer["layer"] = name
+            for key in UNOBSERVED:
+                del layer[key]
+                del counts[key]
+        payload["layers"]["points"].update(
+            pages=1, records_fetched=3, records_in_scope=1,
+            features=[{"id": 0, "properties": {}, "geometry": {"type": "Point", "coordinates": [0, 0]}}])
+        payload["counts"]["points"].update(pages=1, records_fetched_in_envelope=3, records_in_scope=1)
+        if change:
+            change(payload)
+        raw = gzip.compress(canonical(payload), mtime=0)
+        return payload, raw, {"path": path, "blob": git_blob_id(raw), "bytes": len(raw)}
+
+    def test_presence_only_preserves_unknown_and_original_strict_hold(self):
+        payload, raw, entry = self.make()
+        result = qualify_legacy_presence(raw, entry, SCOPE_HASH, reviewed_writer_blob=REVIEWED_WRITER_BLOB)
+        self.assertEqual(result["status"], "legacy_presence_only_candidate")
+        self.assertEqual(result["unobserved_counters"], UNOBSERVED)
+        for key in ("complete", "source_total_reconciled", "absence_authorized",
+                    "baseline_authorized", "publication_authorized", "event_authorized"):
+            self.assertIs(result[key], False)
+        self.assertNotIn("payload", result)
+        self.assertNotIn("features", result)
+        self.assertEqual(json.loads(gzip.decompress(raw)), payload)
+        with self.assertRaises(ValueError):
+            validate_complete_payload(payload, payload["checked_at"], SCOPE_HASH)
+
+    def test_profile_requires_explicit_reviewed_writer_and_exact_pin(self):
+        _, raw, entry = self.make()
+        for wrong in ("0"*40, None):
+            with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                qualify_legacy_presence(raw, entry, SCOPE_HASH, reviewed_writer_blob=wrong)
+        for wrong in ({**entry, "blob": "0"*40}, {**entry, "bytes": len(raw)+1},
+                      {**entry, "path": "data/samrad_snapshots/samrad_20000102T000000Z.json.gz"}):
+            with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                qualify_legacy_presence(raw, wrong, SCOPE_HASH, reviewed_writer_blob=REVIEWED_WRITER_BLOB)
+        with self.assertRaises(ValueError):
+            qualify_legacy_presence(raw, entry, "0"*64, reviewed_writer_blob=REVIEWED_WRITER_BLOB)
+
+    def test_reject_malformed_or_mixed_counter_profile(self):
+        cases = [
+            lambda p: p.update(schema_version=True),
+            lambda p: p.update(status="partial"),
+            lambda p: p["counts"]["points"].update(pages=True),
+            lambda p: p["counts"]["points"].update(records_outside_scope=0),
+            lambda p: p["layers"]["points"].update(records_missing_geometry=0),
+            lambda p: p["counts"]["points"].pop("pages"),
+            lambda p: p["counts"]["points"].update(records_fetched_in_envelope=2),
+            lambda p: (p["layers"]["points"].update(pages=0), p["counts"]["points"].update(pages=0)),
+            lambda p: (p["layers"]["points"].update(records_fetched=0), p["counts"]["points"].update(records_fetched_in_envelope=0)),
+            lambda p: p["layers"]["points"]["features"][0].update(geometry={}),
+            lambda p: p["layers"]["points"]["features"][0].update(id=None),
+            lambda p: p["counts"].pop("areas"),
+        ]
+        for n, change in enumerate(cases):
+            _, raw, entry = self.make(change)
+            with self.subTest(case=n), self.assertRaises(ValueError):
+                qualify_legacy_presence(raw, entry, SCOPE_HASH, reviewed_writer_blob=REVIEWED_WRITER_BLOB)
+
+    def test_expanded_bytes_and_gzip_fail_closed(self):
+        _, raw, entry = self.make()
+        with patch("scripts.samrad_legacy_presence.MAX_EXPANDED", 1), self.assertRaises(ValueError):
+            qualify_legacy_presence(raw, entry, SCOPE_HASH, reviewed_writer_blob=REVIEWED_WRITER_BLOB)
+        bad = b"not-gzip"
+        with self.assertRaises(ValueError):
+            qualify_legacy_presence(bad, {**entry, "blob": git_blob_id(bad), "bytes": len(bad)},
+                                    SCOPE_HASH, reviewed_writer_blob=REVIEWED_WRITER_BLOB)
 
 
 if __name__ == "__main__":
