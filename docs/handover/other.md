@@ -25,3 +25,10 @@ Lägg en kort daterad revision här med work-ID, faktisk base/head/PR, verifiera
 - Base `6b725a62390f9bff69f66c0f03a1887761604bbf`, [MRR-001 #2750](https://github.com/dahlinrobert-lgtm/Skog/pull/2750) verified merged. [MRR-002a evidence](../SGU_MINERAL_RIGHTS_FEASIBILITY_20261231.md#mrr-002a--offline-transport-and-schema-contract-2026-12-31): exact four queryables stems rechecked; isolated fixed seven-path transport, bounded response body, strict date/identity metadata checks, stop and no retry; 15/15 local synthetic tests and compile PASS.
 - No live data or source runner call, no CLI/workflow/schedule/activation, no production or customer change. Soft deadline plus socket inactivity timeout is not hard wall-clock enforcement; body cap not wire cap. MRR-002b: pinned manual runner and owner approval gate, host timeout and offline verification; separate explicit approval before dispatch. MRR-003 onwards remain HOLD.
 - Review branch `test/sgu-mrr002a-metadata-contract`; actual PR/head via GitHub review metadata.
+
+
+## 2026-12-31 — MRR-002b owner-gated manual runner candidate
+
+- Base `7672eee2ff9a0e76d248a6adcb02b622ae4c9c17`, [#2751](https://github.com/dahlinrobert-lgtm/Skog/pull/2751) verified merged. [MRR-002b evidence](../SGU_MINERAL_RIGHTS_FEASIBILITY_20261231.md#mrr-002b--pinned-manual-host-and-approval-contract-2026-12-31): new isolated workflow and exact code-byte pins, owner/main/first-attempt/approval SHA gate before checkout, cleaned child environment, 235s TERM + 5s kill, five-minute job, strict flushed aggregate rows. 26/26 local tests incl 11 new, compile/YAML PASS. PR tests fake-only.
+- No actual dispatch or real SGU data. Body cap isn't wire cap; hosted enforcement and costs unknown; owner gate does not prevent multiple fresh dispatches. Next MRR-002c: after merge/hosted offline evidence, present exact commit and obtain separate owner one-shot approval before manual start; no retry. Source status/production/customer integration unchanged and MRR-003 onwards HOLD.
+- Review branch `test/sgu-mrr002b-pinned-manual-probe`; actual PR/head via GitHub review metadata.
