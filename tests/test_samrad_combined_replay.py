@@ -19,7 +19,7 @@ from test_samrad_history_parity import feature, builder_identity_fixture
 from test_samrad_history_links import fixture_builder, planned
 
 
-def make_fixture(build, change_retained=None, bad_profile=False, padding_bytes=0):
+def make_fixture(build, change_retained=None, bad_profile=False, padding_bytes=0, tip_padding_bytes=0):
     contents, archives, native = {}, [], []
     def add(path, raw):
         contents[path] = raw
@@ -28,8 +28,8 @@ def make_fixture(build, change_retained=None, bad_profile=False, padding_bytes=0
     for i in range(45):
         p = json.loads(gzip.decompress(fixture(1)[1]))
         p["checked_at"] = (datetime(2000, 1, 1, tzinfo=timezone.utc) + timedelta(days=i)).isoformat().replace("+00:00", "Z")
-        if padding_bytes:
-            p["synthetic_padding"] = "x" * padding_bytes
+        if padding_bytes or (i == 44 and tip_padding_bytes):
+            p["synthetic_padding"] = "x" * (tip_padding_bytes if i == 44 and tip_padding_bytes else padding_bytes)
         path = PREFIX + timestamp_name(p["checked_at"])
         legacy = i < 24
         case = feature(99 if legacy else 9, Beteckn="Legacy-only" if legacy else "Case A",

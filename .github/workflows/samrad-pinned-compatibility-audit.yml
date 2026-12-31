@@ -10,6 +10,13 @@ on:
       - "tests/test_samrad_dual_profile_workflow.py"
       - "scripts/samrad_history_parity.py"
       - "scripts/samrad_history_semantic.py"
+      - "scripts/samrad_combined_transport.py"
+      - "scripts/samrad_combined_candidate.py"
+      - "scripts/samrad_combined_runtime.py"
+      - "tests/test_samrad_combined_transport.py"
+      - "tests/test_samrad_combined_transport_gis.py"
+      - "tests/test_samrad_combined_runtime.py"
+      - "tests/test_samrad_combined_runtime_gis.py"
       - "scripts/samrad_combined_replay.py"
       - "tests/test_samrad_combined_replay.py"
       - "tests/test_samrad_combined_replay_gis.py"
@@ -145,6 +152,11 @@ jobs:
       - name: Test full synthetic combined replay gate ordering without GIS
         if: github.event_name == 'pull_request'
         run: python -B -m unittest discover -s tests -p test_samrad_combined_replay.py -v
+      - name: Test staged fixed transport and runtime byte contract without real reads
+        if: github.event_name == 'pull_request'
+        run: |
+          python -B -m unittest discover -s tests -p test_samrad_combined_transport.py -v
+          python -B -m unittest discover -s tests -p test_samrad_combined_runtime.py -v
   audit:
     needs: tests
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_archive_audit == true && inputs.approval_commit_sha == '23c03a5f073a1eb4b826f511a91428d1396eb384' && inputs.approval_pins_sha256 == '921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287' && inputs.approval_cohort_sha256 == 'c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662' && github.run_attempt == '1'
