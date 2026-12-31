@@ -1,0 +1,111 @@
+name: SGU mineral rights metadata one-shot (owner approval required)
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/sgu-mineral-rights-metadata.yml"
+      - "scripts/sgu_mineral_rights_metadata.py"
+      - "scripts/sgu_mineral_rights_runner.py"
+      - "tests/test_sgu_mineral_rights_metadata.py"
+      - "tests/test_sgu_mineral_rights_runner.py"
+  workflow_dispatch:
+    inputs:
+      confirm_metadata_probe:
+        description: Confirm separately approved MRR-002c seven-GET metadata-only probe
+        type: boolean
+        required: true
+        default: false
+      approval_commit_sha:
+        description: Exact owner-approved main commit SHA for this dispatch
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            .github/workflows
+      - name: Run fake transport and host gate tests only
+        run: python3 -B -m unittest discover -s tests -p 'test_sgu_mineral_rights_*.py' -v
+  metadata:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: sgu-mrr002-metadata
+      cancel-in-progress: false
+    steps:
+      - name: Verify explicit owner gate before checkout
+        shell: bash
+        env:
+          MRR_EVENT: ${{ github.event_name }}
+          MRR_REF: ${{ github.ref }}
+          MRR_REPO: ${{ github.repository }}
+          MRR_ACTOR: ${{ github.actor }}
+          MRR_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          MRR_ATTEMPT: ${{ github.run_attempt }}
+          MRR_CONFIRM: ${{ inputs.confirm_metadata_probe }}
+          MRR_SHA: ${{ github.sha }}
+          MRR_APPROVED_SHA: ${{ inputs.approval_commit_sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$MRR_EVENT" != workflow_dispatch || "$MRR_REF" != refs/heads/main ||
+                "$MRR_REPO" != dahlinrobert-lgtm/Skog || "$MRR_ACTOR" != dahlinrobert-lgtm ||
+                "$MRR_TRIGGERING_ACTOR" != dahlinrobert-lgtm || "$MRR_ATTEMPT" != 1 ||
+                "$MRR_CONFIRM" != true || ! "$MRR_SHA" =~ ^[a-f0-9]{40}$ ||
+                "$MRR_APPROVED_SHA" != "$MRR_SHA" ]]; then
+            echo "HOLD: owner gate rejected"
+            exit 2
+          fi
+          echo "Owner gate matched"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+      - name: Verify immutable checkout and exact source and runner bytes
+        shell: bash
+        env:
+          MRR_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$MRR_SHA"
+          printf '%s  %s\n' '88e0883e659339065d7e15f0ea97c374d888d8e611f5bcf4549912fd5390cc41' scripts/sgu_mineral_rights_metadata.py '6ad180870480af3ad8c5f2206be834c03edd843aa7482f6e33a43cefacfd0124' scripts/sgu_mineral_rights_runner.py | sha256sum --check --status
+          python3 -I -B -c 'import sys; assert sys.version_info[:2] == (3, 12)'
+          command -v timeout >/dev/null
+      - name: Execute one bounded metadata probe with sanitized progress only
+        shell: bash
+        env:
+          MRR_EVENT: ${{ github.event_name }}
+          MRR_REF: ${{ github.ref }}
+          MRR_REPO: ${{ github.repository }}
+          MRR_ACTOR: ${{ github.actor }}
+          MRR_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          MRR_ATTEMPT: ${{ github.run_attempt }}
+          MRR_CONFIRM: ${{ inputs.confirm_metadata_probe }}
+          MRR_SHA: ${{ github.sha }}
+          MRR_APPROVED_SHA: ${{ inputs.approval_commit_sha }}
+        run: |
+          set -euo pipefail
+          set +e
+          timeout --signal=TERM --kill-after=5s 235s env -i PATH=/usr/bin:/bin LANG=C.UTF-8 \
+            MRR_EVENT="$MRR_EVENT" MRR_REF="$MRR_REF" MRR_REPO="$MRR_REPO" \
+            MRR_ACTOR="$MRR_ACTOR" MRR_TRIGGERING_ACTOR="$MRR_TRIGGERING_ACTOR" \
+            MRR_ATTEMPT="$MRR_ATTEMPT" MRR_CONFIRM="$MRR_CONFIRM" \
+            MRR_SHA="$MRR_SHA" MRR_APPROVED_SHA="$MRR_APPROVED_SHA" \
+            /usr/bin/python3 -I -B scripts/sgu_mineral_rights_runner.py
+          rc=$?
+          set -e
+          if [[ "$rc" != 0 ]]; then
+            echo "HOLD: metadata probe did not complete successfully"
+            exit 2
+          fi
