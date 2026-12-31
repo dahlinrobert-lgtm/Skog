@@ -10,6 +10,9 @@ on:
       - "tests/test_samrad_dual_profile_workflow.py"
       - "scripts/samrad_history_parity.py"
       - "scripts/samrad_history_semantic.py"
+      - "scripts/samrad_combined_reader.py"
+      - "scripts/samrad_combined_host.py"
+      - "tests/test_samrad_combined_reader.py"
       - "scripts/samrad_planned_context.py"
       - "tests/test_samrad_planned_context.py"
       - "docs/snapshot-rehearsals/samrad-s3d-planned-context-20261231.json"
@@ -131,6 +134,11 @@ jobs:
       - name: Test immutable planned context metadata without payload reads
         if: github.event_name == 'pull_request'
         run: python -B -m unittest discover -s tests -p test_samrad_planned_context.py -v
+      - name: Rehearse full-size synthetic combined envelope under Linux host limits
+        if: github.event_name == 'pull_request'
+        run: |
+          python -B -m unittest discover -s tests -p test_samrad_combined_reader.py -v
+          python -B -m scripts.samrad_combined_host
   audit:
     needs: tests
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_archive_audit == true && inputs.approval_commit_sha == '23c03a5f073a1eb4b826f511a91428d1396eb384' && inputs.approval_pins_sha256 == '921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287' && inputs.approval_cohort_sha256 == 'c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662' && github.run_attempt == '1'
