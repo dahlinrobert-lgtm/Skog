@@ -9,6 +9,9 @@ on:
       - "tests/test_samrad_compatibility_audit.py"
       - "tests/test_samrad_dual_profile_workflow.py"
       - "scripts/samrad_history_parity.py"
+      - "scripts/samrad_history_audit.py"
+      - "tests/test_samrad_history_audit.py"
+      - "docs/snapshot-rehearsals/samrad-s3d-history-bundle-20261231.json"
       - "scripts/build_harvest_event_bundle.py"
       - "tests/test_samrad_history_parity.py"
       - "docs/snapshot-rehearsals/samrad-s3d-pins-20261230.json"
@@ -93,6 +96,9 @@ jobs:
       - name: Test synthetic history identity support without data reads
         if: github.event_name == 'pull_request'
         run: python -B -m unittest discover -s tests -p test_samrad_history_parity.py -v
+      - name: Test bounded history comparison with synthetic objects only
+        if: github.event_name == 'pull_request'
+        run: python -B -m unittest discover -s tests -p test_samrad_history_audit.py -v
   audit:
     needs: tests
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_archive_audit == true && inputs.approval_commit_sha == '23c03a5f073a1eb4b826f511a91428d1396eb384' && inputs.approval_pins_sha256 == '921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287' && inputs.approval_cohort_sha256 == 'c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662' && github.run_attempt == '1'

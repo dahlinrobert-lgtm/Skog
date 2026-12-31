@@ -32,7 +32,7 @@ def _report():
 
 
 def aggregate_dual_profile(pins_raw, cohort_raw, *, approved_pins_sha256,
-                           approved_cohort_sha256, reader_factory):
+                           approved_cohort_sha256, reader_factory, observe_qualified=None):
     """Both metadata digests validated before reader construction; one traversal."""
     report = _report()
     try:
@@ -54,6 +54,7 @@ def aggregate_dual_profile(pins_raw, cohort_raw, *, approved_pins_sha256,
         route = routes[entry["path"]]
         if route["profile"] == NATIVE_PROFILE:
             report["native_strict_compatible" if strict_ok else "native_rejected"] += 1
+            qualified = strict_ok
         else:
             qualified = False
             try:
@@ -68,6 +69,10 @@ def aggregate_dual_profile(pins_raw, cohort_raw, *, approved_pins_sha256,
                 qualified = False
             report["legacy_presence_only" if qualified else "legacy_rejected"] += 1
         report["profile_unclassified"] -= 1
+        if observe_qualified is not None:
+            if not qualified:
+                raise ValueError("unqualified history profile")
+            observe_qualified(route["profile"], payload)
 
     strict = _aggregate_audit(pins, reader, observe_profile=observe)
     report["strict"] = strict
