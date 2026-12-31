@@ -6,6 +6,7 @@ import sys
 import unittest
 from scripts.samrad_history_host import ROOT
 from scripts.samrad_combined_runtime import PACKAGES
+from scripts.samrad_combined_audit_cli import RUNTIME_FILE, runtime_matches
 
 
 class CombinedRuntimeGISTests(unittest.TestCase):
@@ -20,6 +21,8 @@ class CombinedRuntimeGISTests(unittest.TestCase):
         self.assertFalse(report["runtime_identity_qualified"])
         self.assertFalse(report["data_read_authorized"])
         print("SAMRAD_RUNTIME_RECORD_OBSERVATION",json.dumps(report,sort_keys=True))
+        pin = (ROOT / "docs/snapshot-rehearsals" / RUNTIME_FILE).read_bytes()
+        self.assertTrue(runtime_matches(pin, report), "observed installed runtime pin mismatch")
 
 
 if __name__ == "__main__":

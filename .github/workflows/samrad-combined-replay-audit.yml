@@ -1,0 +1,130 @@
+name: Samråd pinned combined replay audit (HOLD)
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_combined_audit:
+        description: Confirm separately owner-approved 50-object aggregate diagnostic
+        type: boolean
+        required: true
+        default: false
+      approval_execution_sha:
+        description: Exact approved immutable execution commit
+        type: string
+        required: true
+      approval_workflow_sha:
+        description: Exact approved workflow revision on main
+        type: string
+        required: true
+      approval_pins_sha256:
+        description: Exact approved archive pins digest
+        type: string
+        required: true
+      approval_cohort_sha256:
+        description: Exact approved profile cohort digest
+        type: string
+        required: true
+      approval_bundle_sha256:
+        description: Exact approved retained bundle pin digest
+        type: string
+        required: true
+      approval_context_sha256:
+        description: Exact approved planned context digest
+        type: string
+        required: true
+      approval_runtime_sha256:
+        description: Exact approved observed runtime fingerprint digest
+        type: string
+        required: true
+permissions: {}
+env:
+  EXPECTED_EXECUTION_SHA: UNBOUND
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Reject unbound or unapproved execution before checkout
+        env:
+          REQUEST_REF: ${{ github.ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          REQUEST_REPO: ${{ github.repository }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          CONFIRM: ${{ inputs.confirm_combined_audit }}
+          APPROVED_EXECUTION: ${{ inputs.approval_execution_sha }}
+          APPROVED_WORKFLOW: ${{ inputs.approval_workflow_sha }}
+          APPROVED_PINS: ${{ inputs.approval_pins_sha256 }}
+          APPROVED_COHORT: ${{ inputs.approval_cohort_sha256 }}
+          APPROVED_BUNDLE: ${{ inputs.approval_bundle_sha256 }}
+          APPROVED_CONTEXT: ${{ inputs.approval_context_sha256 }}
+          APPROVED_RUNTIME: ${{ inputs.approval_runtime_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$EXPECTED_EXECUTION_SHA" =~ ^[0-9a-f]{40}$ ||
+                "$REQUEST_REF" != refs/heads/main ||
+                "$EVENT_NAME" != workflow_dispatch ||
+                "$REQUEST_REPO" != dahlinrobert-lgtm/Skog ||
+                "$WORKFLOW_REF" != dahlinrobert-lgtm/Skog/.github/workflows/samrad-combined-replay-audit.yml@refs/heads/main ||
+                "$ACTOR" != dahlinrobert-lgtm || "$TRIGGERING_ACTOR" != dahlinrobert-lgtm ||
+                "$RUN_ATTEMPT" != 1 || "$CONFIRM" != true ||
+                "$APPROVED_EXECUTION" != "$EXPECTED_EXECUTION_SHA" ||
+                ! "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ || "$APPROVED_WORKFLOW" != "$WORKFLOW_SHA" ||
+                "$APPROVED_PINS" != 921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287 ||
+                "$APPROVED_COHORT" != c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662 ||
+                "$APPROVED_BUNDLE" != 075116bf9a083c0a8e1295e4af95ee7e60f2362ca4984deb840680e38fb4e00a ||
+                "$APPROVED_CONTEXT" != c83c19ae4db510c00b720c25077438412fa3e8f5d35182a1bff2f1cadb732c64 ||
+                "$APPROVED_RUNTIME" != e1256378f3c8349ada929b740a56fa71445318dd41722e3b5df591b9f0327be8 ]]; then
+            echo "HOLD: combined approval gate rejected; no checkout or payload read"
+            exit 1
+          fi
+          echo "PASS: exact combined approval gate"
+  audit:
+    needs: gate
+    # Deliberately unreachable until merged immutable binding and bootstrap qualification.
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      PROJ_NETWORK: "OFF"
+      PYTHONNOUSERSITE: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: UNBOUND
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            docs/snapshot-rehearsals
+            data-platform/schemas
+            data-platform/scripts
+            .github/ci
+      - name: Verify immutable checkout
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_EXECUTION_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+      - name: Proposed isolated binary dependency bootstrap (not yet qualified)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/samrad-combined-venv"
+          "$RUNNER_TEMP/samrad-combined-venv/bin/python" -m pip --isolated install --disable-pip-version-check --only-binary=:all: --no-cache-dir --retries 0 --timeout 15 -r .github/ci/samrad-combined-runtime-requirements.txt
+      - name: Bounded aggregate combined replay
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CONFIRM_COMBINED_AUDIT: ${{ inputs.confirm_combined_audit }}
+          APPROVED_EXECUTION_SHA: ${{ inputs.approval_execution_sha }}
+          APPROVED_WORKFLOW_SHA: ${{ inputs.approval_workflow_sha }}
+          APPROVED_PINS_SHA256: ${{ inputs.approval_pins_sha256 }}
+          APPROVED_COHORT_SHA256: ${{ inputs.approval_cohort_sha256 }}
+          APPROVED_BUNDLE_SHA256: ${{ inputs.approval_bundle_sha256 }}
+          APPROVED_CONTEXT_SHA256: ${{ inputs.approval_context_sha256 }}
+          APPROVED_RUNTIME_SHA256: ${{ inputs.approval_runtime_sha256 }}
+        run: '"$RUNNER_TEMP/samrad-combined-venv/bin/python" -B -m scripts.samrad_combined_audit_cli'
