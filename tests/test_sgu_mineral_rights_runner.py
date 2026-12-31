@@ -1,5 +1,6 @@
 import hashlib
 import pathlib
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -99,13 +100,56 @@ class RunnerTest(unittest.TestCase):
         self.assertIn("if: github.event_name == 'workflow_dispatch'", text)
         self.assertNotIn("schedule:", text)
         self.assertNotIn("pull_request_target:", text)
-        self.assertIn("timeout --signal=TERM --kill-after=5s 235s env -i", text)
+        self.assertIn("/usr/bin/timeout --signal=TERM --kill-after=5s 235s /usr/bin/env -i", text)
         self.assertIn("timeout-minutes: 5", text)
         self.assertIn("persist-credentials: false", text)
         self.assertNotIn("secrets.", text)
-        self.assertIn(r.SOURCE_SHA256, text)
-        self.assertIn(hashlib.sha256((ROOT / "scripts/sgu_mineral_rights_runner.py").read_bytes()).hexdigest(), text)
+        host = (ROOT / "scripts/sgu_mineral_rights_host_check.sh").read_text()
+        self.assertIn(r.SOURCE_SHA256, host)
+        self.assertIn(hashlib.sha256((ROOT / "scripts/sgu_mineral_rights_runner.py").read_bytes()).hexdigest(), host)
         self.assertEqual(text.count("/usr/bin/python3 -I -B scripts/sgu_mineral_rights_runner.py"), 1)
+
+    def test_same_fixed_host_in_both_jobs(self):
+        text = WF.read_text()
+        self.assertEqual(text.count("runs-on: ubuntu-24.04"), 2)
+        self.assertNotIn("ubuntu-latest", text)
+        self.assertEqual(text.count("/bin/bash scripts/sgu_mineral_rights_host_check.sh"), 2)
+        self.assertIn("/usr/bin/env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/python3 -B -m unittest", text)
+        self.assertIn('test "$(git rev-parse HEAD)" = "$MRR_SHA"\n          /bin/bash scripts/sgu_mineral_rights_host_check.sh', text)
+
+    def test_shared_host_check_matches_actual_system_version(self):
+        version = subprocess.run(
+            ["/usr/bin/python3", "-I", "-B", "-c",
+             "import sys; print('.'.join(map(str, sys.version_info[:3])))"],
+            check=True, capture_output=True, text=True, timeout=2).stdout.strip()
+        result = subprocess.run(
+            ["/bin/bash", "scripts/sgu_mineral_rights_host_check.sh"],
+            cwd=ROOT, capture_output=True, text=True, timeout=4)
+        self.assertIn("MRR host code pins matched", result.stdout)
+        self.assertIn("MRR host Python " + version, result.stdout)
+        if version.split(".")[:2] == ["3", "12"]:
+            self.assertEqual(result.returncode, 0)
+            self.assertIn("MRR host qualification PASS", result.stdout)
+        else:
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("HOLD: fixed Python interpreter contract mismatch", result.stdout)
+            self.assertNotIn("MRR host qualification PASS", result.stdout)
+
+    def test_shared_host_check_pin_mismatch_before_interpreter(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "scripts").mkdir()
+            for name in ("sgu_mineral_rights_metadata.py", "sgu_mineral_rights_runner.py",
+                         "sgu_mineral_rights_host_check.sh"):
+                shutil.copyfile(ROOT / "scripts" / name, root / "scripts" / name)
+            with (root / "scripts/sgu_mineral_rights_metadata.py").open("a") as f:
+                f.write("# changed")
+            result = subprocess.run(
+                ["/bin/bash", "scripts/sgu_mineral_rights_host_check.sh"],
+                cwd=root, capture_output=True, text=True, timeout=2)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("HOLD: source or runner pin mismatch", result.stdout)
+            self.assertNotIn("MRR host Python", result.stdout)
 
     def test_actual_bash_precheckout_gate(self):
         text = WF.read_text()
