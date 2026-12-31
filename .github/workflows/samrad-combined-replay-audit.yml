@@ -1,4 +1,4 @@
-name: Samråd pinned combined replay audit (HOLD)
+name: Samråd pinned combined replay audit (owner approval required)
 on:
   workflow_dispatch:
     inputs:
@@ -37,13 +37,13 @@ on:
         required: true
 permissions: {}
 env:
-  EXPECTED_EXECUTION_SHA: UNBOUND
+  EXPECTED_EXECUTION_SHA: 8aa48f2a8b92b9600eb2d428d647fd37e4eb79b2
 jobs:
   gate:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Reject unbound or unapproved execution before checkout
+      - name: Reject wrong revision or unapproved execution before checkout
         env:
           REQUEST_REF: ${{ github.ref }}
           EVENT_NAME: ${{ github.event_name }}
@@ -64,7 +64,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ ! "$EXPECTED_EXECUTION_SHA" =~ ^[0-9a-f]{40}$ ||
+          if [[ "$EXPECTED_EXECUTION_SHA" != 8aa48f2a8b92b9600eb2d428d647fd37e4eb79b2 ||
                 "$REQUEST_REF" != refs/heads/main ||
                 "$EVENT_NAME" != workflow_dispatch ||
                 "$REQUEST_REPO" != dahlinrobert-lgtm/Skog ||
@@ -84,8 +84,8 @@ jobs:
           echo "PASS: exact combined approval gate"
   audit:
     needs: gate
-    # Deliberately unreachable until merged immutable binding and bootstrap qualification.
-    if: ${{ false }}
+    # Only a successful exact pre-checkout gate, explicit owner dispatch and first attempt.
+    if: ${{ needs.gate.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'dahlinrobert-lgtm/Skog' && github.actor == 'dahlinrobert-lgtm' && github.triggering_actor == 'dahlinrobert-lgtm' && github.run_attempt == '1' && inputs.confirm_combined_audit == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -95,9 +95,9 @@ jobs:
       PYTHONNOUSERSITE: "1"
       OPENBLAS_NUM_THREADS: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: UNBOUND
+          ref: 8aa48f2a8b92b9600eb2d428d647fd37e4eb79b2
           persist-credentials: false
           sparse-checkout: |
             scripts
@@ -107,10 +107,10 @@ jobs:
             .github/ci
       - name: Verify immutable checkout
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_EXECUTION_SHA"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12.16"
-      - name: Shared isolated binary bootstrap (not yet qualified)
+      - name: Shared hash-locked isolated binary bootstrap
         shell: bash
         run: bash .github/ci/samrad-combined-bootstrap.sh
       - name: Bounded aggregate combined replay

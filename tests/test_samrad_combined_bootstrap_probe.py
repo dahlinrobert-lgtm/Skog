@@ -113,7 +113,7 @@ class BootstrapContractTests(unittest.TestCase):
         self.assertFalse(result["data_read_authorized"])
         self.assertFalse(result["publication_authorized"])
 
-    def test_workflow_shared_route_and_inert_live(self):
+    def test_workflow_shared_route_and_owner_gated_live(self):
         path = probe.ROOT / ".github"
         qualification = (path/"workflows/samrad-combined-bootstrap-qualification.yml").read_text()
         live = (path/"workflows/samrad-combined-replay-audit.yml").read_text()
@@ -126,9 +126,13 @@ class BootstrapContractTests(unittest.TestCase):
             self.assertIn("bash .github/ci/samrad-combined-bootstrap.sh", workflow)
             self.assertIn('python-version: "3.12.16"', workflow)
             self.assertIn("persist-credentials: false", workflow)
-        self.assertIn("if: ${{ false }}", live)
-        self.assertIn("EXPECTED_EXECUTION_SHA: UNBOUND", live)
-        self.assertIn("ref: UNBOUND", live)
+        self.assertIn("needs.gate.result == 'success'", live)
+        self.assertIn("inputs.confirm_combined_audit == true", live)
+        self.assertIn("EXPECTED_EXECUTION_SHA: 8aa48f2a8b92b9600eb2d428d647fd37e4eb79b2", live)
+        self.assertIn("ref: 8aa48f2a8b92b9600eb2d428d647fd37e4eb79b2", live)
+        for workflow in (qualification, live):
+            self.assertIn("actions/checkout@11d5960a326750d5838078e36cf38b85af677262", workflow)
+            self.assertIn("actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065", workflow)
         for token in ("--index-url https://pypi.org/simple", "--only-binary=:all:", "--retries 0",
                       "--no-cache-dir", "timeout --kill-after=5s 90s", "--no-deps --require-hashes", "--no-index --find-links", "samrad_combined_bootstrap_probe"):
             self.assertIn(token, route)

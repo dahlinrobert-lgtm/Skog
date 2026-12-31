@@ -116,18 +116,26 @@ class CombinedCLITests(unittest.TestCase):
             connection_factory=self.conn, token=env()["GITHUB_TOKEN"])
         self.conn.assert_not_called()
 
-    def test_workflow_unbound_gate_rejects_even_complete_inputs(self):
+    def test_workflow_bound_gate_requires_exact_owner_inputs(self):
         workflow = (cli.ROOT / ".github/workflows/samrad-combined-replay-audit.yml").read_text()
-        self.assertIn("EXPECTED_EXECUTION_SHA: UNBOUND", workflow)
-        self.assertIn("if: ${{ false }}", workflow)
-        self.assertIn("ref: UNBOUND", workflow)
+        revision = "8aa48f2a8b92b9600eb2d428d647fd37e4eb79b2"
+        self.assertIn("EXPECTED_EXECUTION_SHA: " + revision, workflow)
+        self.assertIn("ref: " + revision, workflow)
+        self.assertIn("needs: gate", workflow)
+        self.assertIn("needs.gate.result == 'success'", workflow)
+        self.assertIn("inputs.confirm_combined_audit == true", workflow)
+        self.assertIn("default: false", workflow)
+        self.assertIn("permissions: {}", workflow)
+        self.assertIn("contents: read", workflow)
+        self.assertIn("actions/checkout@11d5960a326750d5838078e36cf38b85af677262", workflow)
+        self.assertIn("actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065", workflow)
         self.assertNotIn("pull_request:", workflow)
         self.assertNotIn("schedule:", workflow)
         self.assertNotIn("upload-artifact", workflow)
         self.assertNotIn("contents: write", workflow)
         gate = workflow.split("        run: |\n", 1)[1].split("  audit:", 1)[0]
         script = "\n".join(line[10:] for line in gate.splitlines())
-        good = env()
+        good = dict(env(), EXPECTED_EXECUTION_SHA=revision, APPROVED_EXECUTION_SHA=revision)
         mapping = {"REQUEST_REF": "GITHUB_REF", "EVENT_NAME": "GITHUB_EVENT_NAME",
                    "REQUEST_REPO": "GITHUB_REPOSITORY", "WORKFLOW_REF": "GITHUB_WORKFLOW_REF",
                    "WORKFLOW_SHA": "GITHUB_WORKFLOW_SHA", "ACTOR": "GITHUB_ACTOR",
@@ -137,15 +145,19 @@ class CombinedCLITests(unittest.TestCase):
         mapping.update({f"APPROVED_{k}": f"APPROVED_{k}_SHA256"
                         for k in ("PINS", "COHORT", "BUNDLE", "CONTEXT", "RUNTIME")})
         shell_env = {**os.environ, **{k: good[v] for k, v in mapping.items()},
-                     "EXPECTED_EXECUTION_SHA": "UNBOUND"}
+                     "EXPECTED_EXECUTION_SHA": revision}
         def gate_result(e):
             return subprocess.run(["bash", "-c", script], env=e, capture_output=True, timeout=5)
-        self.assertNotEqual(gate_result(shell_env).returncode, 0)
-        # Rehearse future bound logic solely in bash; never run workflow steps.
-        shell_env["EXPECTED_EXECUTION_SHA"] = good["EXPECTED_EXECUTION_SHA"]
+        # Shell gate only; no checkout, bootstrap, token or payload.
+        self.assertNotEqual(gate_result(dict(shell_env, CONFIRM="false")).returncode, 0)
         self.assertEqual(gate_result(shell_env).returncode, 0)
         for key in list(mapping) + ["EXPECTED_EXECUTION_SHA"]:
             self.assertNotEqual(gate_result(dict(shell_env, **{key: "wrong"})).returncode, 0)
+        # A mutually matching but non-nominated SHA must still be denied.
+        self.assertNotEqual(gate_result(dict(shell_env, EXPECTED_EXECUTION_SHA="a"*40,
+                                            APPROVED_EXECUTION="a"*40)).returncode, 0)
+        self.assertNotEqual(gate_result(dict(shell_env, RUN_ATTEMPT="2")).returncode, 0)
+        self.assertNotEqual(gate_result(dict(shell_env, APPROVED_WORKFLOW="c"*40)).returncode, 0)
 
 
 if __name__ == "__main__":
