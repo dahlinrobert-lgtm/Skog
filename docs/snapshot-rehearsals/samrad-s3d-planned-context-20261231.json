@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "repository": "dahlinrobert-lgtm/Skog",
+  "reviewed_main": "b3ed73e41e81bf579d9cc7e611c10c745de832a6",
+  "repair_base": "dd00f3d73b444cb213cbd94b851ac85ad3615234",
+  "repair_run": 51869386779,
+  "repair_origin": "1a351515d1114bd46d2ba9e9e70d3502214f4e4c",
+  "pins_sha256": "921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287",
+  "cohort_sha256": "c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662",
+  "bundle_pin_sha256": "075116bf9a083c0a8e1295e4af95ee7e60f2362ca4984deb840680e38fb4e00a",
+  "retained_bundle_sha256": "930a333529ac846323dca08d94dc0eb8d31e83d315190ffd7ab61a65d6f0b7fd",
+  "planned": [
+    {
+      "path": "data/latest.json",
+      "blob": "c56356181e9c73c2976279062214b71574b965c8",
+      "bytes": 899056
+    },
+    {
+      "path": "data/notification_history.json",
+      "blob": "6846fa02da7dba8bc73fa2fa28ee72a4ede168b7",
+      "bytes": 4410986
+    }
+  ],
+  "builder": {
+    "repair_blob": "2a4a496b28d5e2cf5edb6bcd65c06499e1c21e7d",
+    "repair_sha256": "187098274cc878bfc2615fc6b62a8d91aeaa07b4b19f13f416a39bbfda66a7a2",
+    "current_blob": "734928932fd39363bd811c30e151012b431f492e",
+    "current_sha256": "419b7517b2ff17b779bd73e17daf5a1e7cd0688c3c1e13de2a53dc504cd52b22"
+  },
+  "repair_packages": {
+    "shapely": "2.2.0",
+    "pyproj": "3.8.0",
+    "jsonschema": "4.26.0"
+  },
+  "archive_members": 45,
+  "publication_authorized": false
+}
