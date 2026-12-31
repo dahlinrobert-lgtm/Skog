@@ -1,0 +1,109 @@
+name: SGU mineral rights bulk HEAD one-shot (owner approval required)
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/sgu-mineral-rights-bulk-head.yml"
+      - "scripts/sgu_mineral_rights_bulk_head.py"
+      - "scripts/sgu_mineral_rights_bulk_host_check.sh"
+      - "scripts/sgu_mineral_rights_bulk_metadata_contract.py"
+      - "tests/test_sgu_mineral_rights_bulk_*.py"
+  workflow_dispatch:
+    inputs:
+      confirm_bulk_head:
+        description: Confirm separately approved MRR-003d one HEAD metadata-only probe
+        type: boolean
+        required: true
+        default: false
+      approval_commit_sha:
+        description: Exact owner-approved main commit SHA for this dispatch
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            .github/workflows
+      - name: Qualify pinned bulk bytes and exact system interpreter without source access
+        run: /bin/bash scripts/sgu_mineral_rights_bulk_host_check.sh
+      - name: Run bulk fake transport and receipt tests only
+        run: /usr/bin/env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/python3 -B -m unittest discover -s tests -p 'test_sgu_mineral_rights_bulk_*.py' -v
+  bulk_head:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: sgu-mrr003-bulk-head
+      cancel-in-progress: false
+    steps:
+      - name: Verify explicit owner gate before checkout
+        shell: bash
+        env:
+          MRRB_EVENT: ${{ github.event_name }}
+          MRRB_REF: ${{ github.ref }}
+          MRRB_REPO: ${{ github.repository }}
+          MRRB_ACTOR: ${{ github.actor }}
+          MRRB_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          MRRB_ATTEMPT: ${{ github.run_attempt }}
+          MRRB_CONFIRM: ${{ inputs.confirm_bulk_head }}
+          MRRB_SHA: ${{ github.sha }}
+          MRRB_APPROVED_SHA: ${{ inputs.approval_commit_sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$MRRB_EVENT" != workflow_dispatch || "$MRRB_REF" != refs/heads/main ||
+                "$MRRB_REPO" != dahlinrobert-lgtm/Skog || "$MRRB_ACTOR" != dahlinrobert-lgtm ||
+                "$MRRB_TRIGGERING_ACTOR" != dahlinrobert-lgtm || "$MRRB_ATTEMPT" != 1 ||
+                "$MRRB_CONFIRM" != true || ! "$MRRB_SHA" =~ ^[a-f0-9]{40}$ ||
+                "$MRRB_APPROVED_SHA" != "$MRRB_SHA" ]]; then
+            echo "HOLD: bulk owner gate rejected"
+            exit 2
+          fi
+          echo "Bulk owner gate matched"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+      - name: Verify immutable checkout and exact bulk contract and runner bytes
+        shell: bash
+        env:
+          MRRB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$MRRB_SHA"
+          /bin/bash scripts/sgu_mineral_rights_bulk_host_check.sh
+      - name: Execute one bounded HEAD probe with sanitized receipt only
+        shell: bash
+        env:
+          MRRB_EVENT: ${{ github.event_name }}
+          MRRB_REF: ${{ github.ref }}
+          MRRB_REPO: ${{ github.repository }}
+          MRRB_ACTOR: ${{ github.actor }}
+          MRRB_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          MRRB_ATTEMPT: ${{ github.run_attempt }}
+          MRRB_CONFIRM: ${{ inputs.confirm_bulk_head }}
+          MRRB_SHA: ${{ github.sha }}
+          MRRB_APPROVED_SHA: ${{ inputs.approval_commit_sha }}
+        run: |
+          set -euo pipefail
+          rc=0
+          /usr/bin/timeout --signal=TERM --kill-after=5s 235s /usr/bin/env -i PATH=/usr/bin:/bin LANG=C.UTF-8 \
+            MRRB_EVENT="$MRRB_EVENT" MRRB_REF="$MRRB_REF" MRRB_REPO="$MRRB_REPO" \
+            MRRB_ACTOR="$MRRB_ACTOR" MRRB_TRIGGERING_ACTOR="$MRRB_TRIGGERING_ACTOR" \
+            MRRB_ATTEMPT="$MRRB_ATTEMPT" MRRB_CONFIRM="$MRRB_CONFIRM" \
+            MRRB_SHA="$MRRB_SHA" MRRB_APPROVED_SHA="$MRRB_APPROVED_SHA" \
+            /usr/bin/python3 -I -B scripts/sgu_mineral_rights_bulk_head.py || rc=$?
+          if [[ "$rc" != 0 ]]; then
+            echo "HOLD: bulk HEAD probe did not complete successfully"
+            exit 2
+          fi
