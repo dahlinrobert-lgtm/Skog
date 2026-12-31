@@ -68,14 +68,7 @@ def rehearsal(pins_raw, cohort_raw, bundle_pin_raw, context_raw, *,
     Digest binding is structural evidence, not owner approval. Schema checker
     must return exact True; fixture callers may use a stub, never a real claim.
     """
-    report = {"status": "HOLD", "execution_status": "HOLD", "reason": "metadata_hold",
-              "attempted_reads": 0, "native_replayed": 0, "legacy_witnesses": 0,
-              "profile": None, "identity": None, "semantic": None, "links": None,
-              "data_read_authorized": False, "publication_authorized": False,
-              "absence_authorized": False, "baseline_authorized": False,
-              "event_authorized": False, "runner_attested": False,
-              "real_replay_resource_fit": "NOT_QUALIFIED"}
-    budget = {"nodes": 0, "scalar_bytes": 0}
+    report = _report()
     try:
         need(type(digests) is tuple and len(digests) == 4)
         routes = validate_cohort(pins_raw, cohort_raw, approved_pins_sha256=digests[0],
@@ -107,6 +100,30 @@ def rehearsal(pins_raw, cohort_raw, bundle_pin_raw, context_raw, *,
              and sum(e["bytes"] for e in roster) <= MAX_RAW_BYTES)
         need(all(callable(f) for f in (fixture_reader, builder, schema_check, canonical_hash, usable_case_number)))
 
+        return _pipeline(pins_raw, cohort_raw, digests, routes, roster, retained_pin, planned,
+                         context["retained_sha256"], fixture_reader, builder, schema_check,
+                         canonical_hash, usable_case_number, synthetic=True)
+    except Exception:
+        return report
+
+
+def _report():
+    return {"status": "HOLD", "execution_status": "HOLD", "reason": "metadata_hold",
+              "attempted_reads": 0, "native_replayed": 0, "legacy_witnesses": 0,
+              "profile": None, "identity": None, "semantic": None, "links": None,
+              "data_read_authorized": False, "publication_authorized": False,
+              "absence_authorized": False, "baseline_authorized": False,
+              "event_authorized": False, "runner_attested": False,
+              "real_replay_resource_fit": "NOT_QUALIFIED"}
+
+
+def _pipeline(pins_raw, cohort_raw, digests, routes, roster, retained_pin, planned,
+              retained_sha256, fixture_reader, builder, schema_check,
+              canonical_hash, usable_case_number, *, synthetic):
+    """Common gate sequence; callers must authenticate their own metadata first."""
+    report = _report()
+    budget = {"nodes": 0, "scalar_bytes": 0}
+    try:
         def read(entry):
             n = report["attempted_reads"]
             need(n < len(roster) and entry == roster[n])
@@ -141,7 +158,7 @@ def rehearsal(pins_raw, cohort_raw, bundle_pin_raw, context_raw, *,
              and report["attempted_reads"] == 47)
         report["reason"] = "retained_or_identity_hold"
         raw = get_verified(retained_pin, read)
-        need(sha(raw) == context["retained_sha256"])
+        need(sha(raw) == retained_sha256)
         retained = decode(raw)
         account(retained, budget)
         need(schema_check(retained) is True)
@@ -156,9 +173,10 @@ def rehearsal(pins_raw, cohort_raw, bundle_pin_raw, context_raw, *,
         latest, history = [decode(get_verified(e, read)) for e in planned]
         account(latest, budget)
         account(history, budget)
-        need(report["attempted_reads"] == 50 and
-             isinstance(latest.get("checked_at"), str) and latest["checked_at"].startswith("2000-"))
-        need(datetime.fromisoformat(latest["checked_at"].replace("Z", "+00:00")).year == 2000)
+        need(report["attempted_reads"] == 50 and isinstance(latest.get("checked_at"), str))
+        if synthetic:
+            need(latest["checked_at"].startswith("2000-") and
+                 datetime.fromisoformat(latest["checked_at"].replace("Z", "+00:00")).year == 2000)
         report["reason"] = "builder_or_schema_hold"
         report["native_replayed"] = len(native)
         replay = builder(latest, history, samrad=None, samrad_snapshots=native)
@@ -170,7 +188,8 @@ def rehearsal(pins_raw, cohort_raw, bundle_pin_raw, context_raw, *,
         report["reason"] = "links_hold"
         report["links"] = compare_spatial_links(replay, retained)
         need(report["links"]["status"] == "PASS_SCOPED_LINK_SUPPORT_ONLY")
-        report.update(status="PASS_SYNTHETIC_COMPOSITION_ONLY", reason="all_scoped_gates_pass",
+        report.update(status="PASS_SYNTHETIC_COMPOSITION_ONLY" if synthetic else "PASS_STAGED_EXACT_COMPOSITION_ONLY",
+                      reason="all_scoped_gates_pass",
                       parsed_budget=budget)
     except Exception:
         pass
