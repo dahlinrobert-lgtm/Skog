@@ -23,11 +23,23 @@ class DependencyManifestTests(unittest.TestCase):
                     if line.strip().startswith(prefix)]
         self.assertEqual(commands, ["-r .github/ci/snapshot-requirements.txt"] * 2)
         manifest = (root / ".github/ci/snapshot-requirements.txt").read_text(encoding="utf-8")
-        # Freeze the exact pre-promotion installation constraints as a regression.
+        # Preserve every legacy direct requirement; the new constraint must not
+        # turn attrs from a transitive dependency into an explicit request.
         legacy = ("playwright numpy rasterio shapely pyproj geopandas pyogrio requests "
                   "tifffile jsonschema mapbox-vector-tile "
                   "'azure-identity>=1.17,<2' 'azure-storage-blob>=12.20,<13'")
-        self.assertEqual(manifest.splitlines(), shlex.split(legacy))
+        self.assertEqual(manifest.splitlines(),
+                         shlex.split(legacy) + ["-c snapshot-constraints.txt"])
+        constraints = (root / ".github/ci/snapshot-constraints.txt").read_text(encoding="utf-8")
+        self.assertEqual(constraints.splitlines(), ["attrs==26.1.0"])
+        from scripts.samrad_combined_runtime import PACKAGES
+        self.assertEqual(constraints.splitlines(), ["attrs==" + PACKAGES["attrs"]])
+        benchmark_workflow = (root / ".github/workflows/snapshot-store-benchmark.yml").read_text(encoding="utf-8")
+        benchmark_commands = [line.strip()[len(prefix):] for line in benchmark_workflow.splitlines()
+                              if line.strip().startswith(prefix)]
+        self.assertEqual(benchmark_commands, ["-r .github/ci/snapshot-requirements.txt"] * 2)
+        self.assertEqual(workflow.count('      - ".github/ci/snapshot-constraints.txt"'), 2)
+        self.assertEqual(benchmark_workflow.count('      - ".github/ci/snapshot-constraints.txt"'), 1)
 
 
 
