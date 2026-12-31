@@ -163,7 +163,7 @@ jobs:
         run: |
           python -B -m unittest discover -s tests -p test_samrad_combined_transport.py -v
           python -B -m unittest discover -s tests -p test_samrad_combined_runtime.py -v
-      - name: Test unbound combined owner gate and exact runtime pin offline
+      - name: Test revision-bound combined owner gate and exact runtime pin offline
         if: github.event_name == 'pull_request'
         run: python -B -m unittest discover -s tests -p test_samrad_combined_audit_cli.py -v
   audit:
