@@ -12,3 +12,9 @@ Använd källstatus/dataöversikt, backlog och relevant runbook för exempelvis 
 ## Fortsatt dokumentation
 
 Lägg en kort daterad revision här med work-ID, faktisk base/head/PR, verifierad evidens, begränsningar/HOLD och nästa konkreta steg. Länka detaljerad runbook; bevara tidigare revisioner. Ändra inte andra arbetsområdens filer eller det centrala indexet rutinmässigt.
+
+## 2026-12-31 — MRR-001 Bergsstaten/SGU mineral rights feasibility
+
+- Base `0aab20b862e0726b7a3235ec71ccbff8eb065f1b`; [candidate feasibility and next gate](../SGU_MINERAL_RIGHTS_FEASIBILITY_20261231.md). Official product and catalogue document daily delivery, CC0, 13 collections and separate application/decision/validity/extraction date semantics. No actual feature or runner transport verified.
+- HOLD: no activated source, data collection, customer publication or schedule. First candidate scope is four metal/industrial mineral exploration collections; identity stability, completeness, privacy, pagination and cost remain unknown.
+- Next: MRR-002 bounded metadata-only runner probe after separate owner approval; then separate minimized identity/date pilot decision. No central index or source status mutation. Review branch `docs/sgu-mineral-rights-feasibility-001`; actual PR/head via GitHub review metadata.
