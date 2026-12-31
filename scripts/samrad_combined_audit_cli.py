@@ -115,12 +115,16 @@ def run(env, root=ROOT):
         if sha(pin) != RUNTIME_SHA256 or not runtime_matches(pin, observe_runtime()):
             return report
         report["installed_record_pin_match"] = True
-        report["reason"] = "builder_or_token_hold"
+        report["reason"] = "builder_load_hold"
         helpers = load_replay(root)
+        report["reason"] = "token_shape_hold"
         token = env.get("GITHUB_TOKEN", "")
         if (type(token) is not str or token == SYNTHETIC_TOKEN
                 or re.fullmatch(r"[A-Za-z0-9_-]{20,256}", token) is None):
             return report
+        # An unexpected escape from composition does not prove zero reads.
+        report["reason"] = "composition_exception_hold"
+        report["attempted_reads"] = None
         # The factory is constructed by _compose only after exact roster validation.
         report = _compose(*raw, transport_factory=lambda roster: _Transport(
             roster, connection_factory=http.client.HTTPSConnection, token=token), **helpers)

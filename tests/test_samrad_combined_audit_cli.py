@@ -93,9 +93,27 @@ class CombinedCLITests(unittest.TestCase):
 
     def test_invalid_token_stops_before_transport(self):
         for token in ("", SYNTHETIC_TOKEN, "a"*20+"\n", "a"*257):
-            self.assertEqual(cli.run(dict(env(), GITHUB_TOKEN=token))["reason"], "builder_or_token_hold")
+            self.assertEqual(cli.run(dict(env(), GITHUB_TOKEN=token))["reason"], "token_shape_hold")
         self.stack["_compose"].assert_not_called()
         self.conn.assert_not_called()
+
+    def test_builder_exception_distinct_and_sanitized(self):
+        for exc in (ValueError("private builder detail"), SystemExit("private exit")):
+            self.stack["load_replay"].side_effect = exc
+            result = cli.run(env())
+            self.assertEqual(result["reason"], "builder_load_hold")
+            self.assertEqual(result["attempted_reads"], 0)
+            self.assertNotIn("private", json.dumps(result))
+        self.stack["_compose"].assert_not_called()
+        self.conn.assert_not_called()
+
+    def test_unexpected_composition_exception_does_not_claim_zero_reads(self):
+        self.stack["_compose"].side_effect = SystemExit("private composition detail")
+        result = cli.run(env())
+        self.assertEqual(result["reason"], "composition_exception_hold")
+        self.assertIsNone(result["attempted_reads"])
+        self.assertFalse(result["publication_authorized"])
+        self.assertNotIn("private", json.dumps(result))
 
     def test_shared_composition_receives_exact_raws_and_factory_only_after_gates(self):
         def fake(*raw, transport_factory, **kw):
