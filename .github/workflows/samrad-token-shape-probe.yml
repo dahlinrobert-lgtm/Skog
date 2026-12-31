@@ -1,0 +1,69 @@
+name: Samråd token shape probe (owner approval required)
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_token_shape_probe:
+        description: Confirm separately owner-approved local token predicate only
+        type: boolean
+        required: true
+        default: false
+      approval_workflow_sha:
+        description: Exact owner-approved current main workflow SHA
+        type: string
+        required: true
+permissions: {}
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Validate exact owner approval without token access
+        env:
+          REQUEST_REF: ${{ github.ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          REQUEST_REPO: ${{ github.repository }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          CONFIRM: ${{ inputs.confirm_token_shape_probe }}
+          APPROVED_WORKFLOW: ${{ inputs.approval_workflow_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$REQUEST_REF" != refs/heads/main ||
+                "$EVENT_NAME" != workflow_dispatch ||
+                "$REQUEST_REPO" != dahlinrobert-lgtm/Skog ||
+                "$WORKFLOW_REF" != dahlinrobert-lgtm/Skog/.github/workflows/samrad-token-shape-probe.yml@refs/heads/main ||
+                "$ACTOR" != dahlinrobert-lgtm || "$TRIGGERING_ACTOR" != dahlinrobert-lgtm ||
+                "$RUN_ATTEMPT" != 1 || "$CONFIRM" != true ||
+                ! "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ || "$APPROVED_WORKFLOW" != "$WORKFLOW_SHA" ]]; then
+            echo "HOLD: token shape probe approval rejected"
+            exit 1
+          fi
+          echo "PASS: token shape probe approval"
+  probe:
+    needs: gate
+    if: ${{ needs.gate.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'dahlinrobert-lgtm/Skog' && github.actor == 'dahlinrobert-lgtm' && github.triggering_actor == 'dahlinrobert-lgtm' && github.run_attempt == '1' && inputs.confirm_token_shape_probe == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - name: Local shape predicate only (no checkout or API call)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B - <<'PY'
+          import os
+          import re
+          token = os.environ.get("GITHUB_TOKEN", "")
+          # Exact existing combined CLI fence; never print token or its properties.
+          accepted = (type(token) is str and token != "synthetic-only-not-a-real-token"
+                      and re.fullmatch(r"[A-Za-z0-9_-]{20,256}", token) is not None)
+          print("PASS_TOKEN_SHAPE_ONLY" if accepted else "HOLD_TOKEN_SHAPE_ONLY")
+          raise SystemExit(0 if accepted else 1)
+          PY
