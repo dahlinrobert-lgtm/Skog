@@ -130,7 +130,16 @@ def archive_rejection_groups(stage, payload, exc):
 
 
 def aggregate_audit(pins, reader):
-    """Pure orchestration with an injected exact-blob reader; no output of payload."""
+    """Pure strict orchestration with an injected exact-blob reader."""
+    return _aggregate_audit(pins, reader)
+
+
+def _aggregate_audit(pins, reader, *, observe_profile=None):
+    """Internal shared traversal; observer cannot select or replace the strict gate.
+
+    Observer is only for a separately pinned diagnostic, after object identity,
+    bounded decompression and the existing strict verdict. Never a fallback.
+    """
     report = {"status": "HOLD", "archive_expected": 0, "archive_read": 0,
               "archive_compatible": 0, "archive_incompatible": 0,
               "payload_bytes_read": 0, "expanded_archive_bytes": 0,
@@ -167,9 +176,14 @@ def aggregate_audit(pins, reader):
             except (ValueError, KeyError, TypeError, OverflowError) as exc:
                 report["archive_incompatible"] += 1
                 reasons["strict_payload_or_time"] += 1
-                rejection_groups.update(archive_rejection_groups(stage, payload, exc))
+                groups = archive_rejection_groups(stage, payload, exc)
+                rejection_groups.update(groups)
+                if observe_profile is not None:
+                    observe_profile(entry, payload, False, groups)
                 continue
             report["archive_compatible"] += 1
+            if observe_profile is not None:
+                observe_profile(entry, payload, True, set())
             if entry is pins["archives"][-1]:
                 need(sha(raw) == pins["seed_tip_sha256"], "seed_tip_digest")
                 tip_payload = payload

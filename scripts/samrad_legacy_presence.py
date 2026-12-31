@@ -48,7 +48,15 @@ def qualify_legacy_presence(raw, entry, expected_scope, *, reviewed_writer_blob)
     except (OSError, EOFError) as exc:
         raise ValueError("invalid legacy gzip") from exc
     require(len(expanded) <= MAX_EXPANDED, "legacy expansion bound")
-    payload = decode(expanded)
+    return _qualify_decoded_legacy_presence(decode(expanded), entry, expected_scope,
+                                             reviewed_writer_blob=reviewed_writer_blob)
+
+
+def _qualify_decoded_legacy_presence(payload, entry, expected_scope, *, reviewed_writer_blob):
+    """Internal check only after caller verified blob and bounded expansion."""
+    require(reviewed_writer_blob == REVIEWED_WRITER_BLOB, "unqualified writer profile")
+    digest(expected_scope)
+    require(isinstance(payload, dict), "legacy payload shape")
     require(type(payload.get("schema_version")) is int and payload["schema_version"] == 1
             and payload.get("source_id") == SOURCE and payload.get("status") == "success",
             "legacy source/schema/status")
