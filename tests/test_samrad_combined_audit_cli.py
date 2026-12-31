@@ -177,6 +177,44 @@ class CombinedCLITests(unittest.TestCase):
         self.assertNotEqual(gate_result(dict(shell_env, RUN_ATTEMPT="2")).returncode, 0)
         self.assertNotEqual(gate_result(dict(shell_env, APPROVED_WORKFLOW="c"*40)).returncode, 0)
 
+    def test_isolated_token_shape_probe_gate_and_predicate(self):
+        workflow = (cli.ROOT / ".github/workflows/samrad-token-shape-probe.yml").read_text()
+        self.assertIn("needs: gate", workflow)
+        self.assertIn("needs.gate.result == 'success'", workflow)
+        self.assertIn("permissions: {}", workflow)
+        self.assertIn("contents: read", workflow)
+        for prohibited in ("pull_request:", "schedule:", "uses:", "contents: write",
+                           "upload-artifact", "curl ", "requests.", "http.client"):
+            self.assertNotIn(prohibited, workflow)
+        gate, probe = workflow.split("  probe:\n", 1)
+        def script(section):
+            return "\n".join(line[10:] for line in section.split("        run: |\n", 1)[1].splitlines())
+        good = dict(REQUEST_REF="refs/heads/main", EVENT_NAME="workflow_dispatch",
+                    REQUEST_REPO=cli.REPOSITORY,
+                    WORKFLOW_REF=cli.REPOSITORY+"/.github/workflows/samrad-token-shape-probe.yml@refs/heads/main",
+                    WORKFLOW_SHA="a"*40, ACTOR=cli.OWNER, TRIGGERING_ACTOR=cli.OWNER,
+                    RUN_ATTEMPT="1", CONFIRM="true", APPROVED_WORKFLOW="a"*40)
+        base = {"PATH": os.environ["PATH"], "LC_ALL": "C"}
+        def invoke(section, values):
+            return subprocess.run(["bash", "-c", script(section)], env={**base, **values},
+                                  capture_output=True, text=True, timeout=5)
+        self.assertEqual(invoke(gate, good).returncode, 0)
+        for key in good:
+            self.assertNotEqual(invoke(gate, dict(good, **{key: "wrong"})).returncode, 0)
+        self.assertNotEqual(invoke(gate, dict(good, RUN_ATTEMPT="2")).returncode, 0)
+        self.assertNotEqual(invoke(gate, dict(good, WORKFLOW_SHA="x"*40,
+                                               APPROVED_WORKFLOW="x"*40)).returncode, 0)
+        for token in ("", cli.SYNTHETIC_TOKEN, "a"*19, "a"*20, "a"*256, "a"*257,
+                      "a"*20+".", "a"*20+"\n", "a"*20+"å", "a_-"*10):
+            with self.subTest(token_length=len(token)):
+                accepted = (token != cli.SYNTHETIC_TOKEN and
+                            __import__("re").fullmatch(r"[A-Za-z0-9_-]{20,256}", token) is not None)
+                result = invoke(probe, {"GITHUB_TOKEN": token})
+                self.assertEqual(result.returncode, 0 if accepted else 1)
+                self.assertEqual(result.stdout.strip(),
+                                 "PASS_TOKEN_SHAPE_ONLY" if accepted else "HOLD_TOKEN_SHAPE_ONLY")
+                self.assertEqual(result.stderr, "")
+
 
 if __name__ == "__main__":
     unittest.main()
