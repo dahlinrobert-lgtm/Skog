@@ -1,0 +1,6 @@
+# Proposed bootstrap only. Preserve direct/transitive RECORD installation distinction.
+-c samrad-combined-runtime-constraints.txt
+shapely
+pyproj
+jsonschema
+numpy

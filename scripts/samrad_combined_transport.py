@@ -1,4 +1,4 @@
-"""Fixed GitHub blob request contract, deliberately no real connection factory.
+"""Fixed GitHub blob request contract, with no default connection factory.
 
 The caller supplies a synthetic connection factory. No CLI, token from
 environment, redirect, retry, discovery, URL input or actual network access
@@ -40,17 +40,20 @@ class _Stream:
         return raw
 
 
-class StagedTransport:
+class _Transport:
     """One exact ordered GET per pin; fixed host, namespace and headers."""
 
-    def __init__(self, roster, *, synthetic_connection_factory, clock=time.monotonic):
+    def __init__(self, roster, *, connection_factory, token, clock=time.monotonic):
         need(type(roster) is tuple and len(roster) == MAX_OBJECTS and
              all(type(p) is Pin and OID.fullmatch(p.blob) and type(p.size) is int and p.size > 0
                  for p in roster) and len({p.blob for p in roster}) == MAX_OBJECTS
              and sum(2*p.size + 8192 for p in roster) == MAX_ENVELOPE_BYTES
-             and callable(synthetic_connection_factory) and callable(clock))
+             and callable(connection_factory) and callable(clock)
+             and type(token) is str and 0 < len(token) <= 256 and token.isascii()
+             and all(c.isalnum() or c in "_-" for c in token))
         self.roster = roster
-        self.factory = synthetic_connection_factory
+        self.factory = connection_factory
+        self.token = token
         self.clock = clock
         self.started = clock()
         self.attempted = 0
@@ -76,7 +79,7 @@ class StagedTransport:
             conn.request("GET", "/repos/" + REPOSITORY + "/git/blobs/" + pin.blob,
                          headers={"Accept": "application/vnd.github+json",
                                   "Accept-Encoding": "identity",
-                                  "Authorization": "Bearer " + SYNTHETIC_TOKEN,
+                                  "Authorization": "Bearer " + self.token,
                                   "User-Agent": "Skogssikt-S3d-combined-rehearsal/1.0",
                                   "Connection": "close"})
             check()
@@ -105,3 +108,9 @@ class StagedTransport:
                 except Exception:
                     self.failed = True
                     raise ValueError("combined_transport_hold") from None
+
+class StagedTransport(_Transport):
+    """Existing fake-only interface; the real CLI binds its own gate."""
+    def __init__(self, roster, *, synthetic_connection_factory, clock=time.monotonic):
+        super().__init__(roster, connection_factory=synthetic_connection_factory,
+                         token=SYNTHETIC_TOKEN, clock=clock)
