@@ -7,18 +7,23 @@ on:
       - "scripts/samrad_profile_cohort.py"
       - "scripts/samrad_dual_profile_audit.py"
       - "tests/test_samrad_compatibility_audit.py"
+      - "tests/test_samrad_dual_profile_workflow.py"
       - "docs/snapshot-rehearsals/samrad-s3d-pins-20261230.json"
       - "docs/snapshot-rehearsals/samrad-s3d-profile-cohort-20261230.json"
       - ".github/workflows/samrad-pinned-compatibility-audit.yml"
   workflow_dispatch:
     inputs:
       confirm_archive_audit:
-        description: Confirm separately approved aggregate-only 47-blob audit
+        description: Confirm separately approved dual-profile aggregate-only 47-blob audit
         type: boolean
         required: true
         default: false
       approval_pins_sha256:
         description: Exact owner-approved SHA256 of pinned input manifest
+        type: string
+        required: true
+      approval_cohort_sha256:
+        description: Exact owner-approved SHA256 of pinned profile cohort
         type: string
         required: true
       approval_commit_sha:
@@ -38,8 +43,10 @@ jobs:
         env:
           REQUEST_REF: ${{ github.ref }}
           CONFIRM: ${{ inputs.confirm_archive_audit }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
           APPROVED_COMMIT: ${{ inputs.approval_commit_sha }}
           APPROVED_PINS: ${{ inputs.approval_pins_sha256 }}
+          APPROVED_COHORT: ${{ inputs.approval_cohort_sha256 }}
         shell: bash
         run: |
           set -euo pipefail
@@ -47,51 +54,65 @@ jobs:
           confirmation=false
           execution_commit_match=false
           pins_match=false
+          cohort_match=false
+          first_attempt=false
           if [[ "$REQUEST_REF" == "refs/heads/main" ]]; then branch_match=true; fi
           if [[ "$CONFIRM" == "true" ]]; then confirmation=true; fi
-          if [[ "$APPROVED_COMMIT" == "bd5bdf2e82446316c715ac1ef387c0ca47235482" ]]; then execution_commit_match=true; fi
+          if [[ "$APPROVED_COMMIT" == "23c03a5f073a1eb4b826f511a91428d1396eb384" ]]; then execution_commit_match=true; fi
           if [[ "$APPROVED_PINS" == "921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287" ]]; then pins_match=true; fi
-          printf 'branch_match=%s\nconfirmation=%s\nexecution_commit_match=%s\npins_match=%s\n' "$branch_match" "$confirmation" "$execution_commit_match" "$pins_match"
-          if [[ "$branch_match" != true || "$confirmation" != true || "$execution_commit_match" != true || "$pins_match" != true ]]; then
+          if [[ "$APPROVED_COHORT" == "c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662" ]]; then cohort_match=true; fi
+          if [[ "$RUN_ATTEMPT" == "1" ]]; then first_attempt=true; fi
+          printf 'branch_match=%s\nconfirmation=%s\nexecution_commit_match=%s\npins_match=%s\ncohort_match=%s\nfirst_attempt=%s\n' "$branch_match" "$confirmation" "$execution_commit_match" "$pins_match" "$cohort_match" "$first_attempt"
+          if [[ "$branch_match" != true || "$confirmation" != true || "$execution_commit_match" != true || "$pins_match" != true || "$cohort_match" != true || "$first_attempt" != true ]]; then
             echo "HOLD: manual approval gate rejected; no checkout or archive read"
             exit 1
           fi
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && 'bd5bdf2e82446316c715ac1ef387c0ca47235482' || github.sha }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && '23c03a5f073a1eb4b826f511a91428d1396eb384' || github.sha }}
           persist-credentials: false
           sparse-checkout: |
             scripts
             tests
             docs/snapshot-rehearsals
+            .github/workflows
       - name: Verify immutable checkout for manual audit
         if: github.event_name == 'workflow_dispatch'
-        run: test "$(git rev-parse HEAD)" = "bd5bdf2e82446316c715ac1ef387c0ca47235482"
+        run: test "$(git rev-parse HEAD)" = "23c03a5f073a1eb4b826f511a91428d1396eb384"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Test aggregate audit using synthetic objects and fake HTTP
         run: python -B -m unittest discover -s tests -p test_samrad_compatibility_audit.py -v
+      - name: Test manual workflow binding without dispatch
+        if: github.event_name == 'pull_request'
+        run: python -B -m unittest discover -s tests -p test_samrad_dual_profile_workflow.py -v
   audit:
     needs: tests
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_archive_audit == true && inputs.approval_commit_sha == 'bd5bdf2e82446316c715ac1ef387c0ca47235482' && inputs.approval_pins_sha256 == '921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_archive_audit == true && inputs.approval_commit_sha == '23c03a5f073a1eb4b826f511a91428d1396eb384' && inputs.approval_pins_sha256 == '921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287' && inputs.approval_cohort_sha256 == 'c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662' && github.run_attempt == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'bd5bdf2e82446316c715ac1ef387c0ca47235482'
+          ref: '23c03a5f073a1eb4b826f511a91428d1396eb384'
           persist-credentials: false
           sparse-checkout: |
             scripts
             docs/snapshot-rehearsals
       - name: Verify immutable checkout for manual audit
-        run: test "$(git rev-parse HEAD)" = "bd5bdf2e82446316c715ac1ef387c0ca47235482"
+        run: test "$(git rev-parse HEAD)" = "23c03a5f073a1eb4b826f511a91428d1396eb384"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Verify both exact metadata files before archive reader
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' '921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287' docs/snapshot-rehearsals/samrad-s3d-pins-20261230.json 'c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662' docs/snapshot-rehearsals/samrad-s3d-profile-cohort-20261230.json | sha256sum --check --status
       - name: Read exact retained GitHub blobs and emit aggregate only
         env:
           GITHUB_TOKEN: ${{ github.token }}
           APPROVED_PINS_SHA256: ${{ inputs.approval_pins_sha256 }}
-        run: python -B -m scripts.samrad_compatibility_audit --pins docs/snapshot-rehearsals/samrad-s3d-pins-20261230.json --confirm-pins-sha256 "$APPROVED_PINS_SHA256"
+          APPROVED_COHORT_SHA256: ${{ inputs.approval_cohort_sha256 }}
+        run: python -B -m scripts.samrad_dual_profile_audit --pins docs/snapshot-rehearsals/samrad-s3d-pins-20261230.json --cohort docs/snapshot-rehearsals/samrad-s3d-profile-cohort-20261230.json --confirm-pins-sha256 "$APPROVED_PINS_SHA256" --confirm-cohort-sha256 "$APPROVED_COHORT_SHA256"
