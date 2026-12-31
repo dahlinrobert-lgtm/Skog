@@ -48,5 +48,8 @@ jobs:
         run: bash .github/ci/samrad-combined-bootstrap.sh
       - name: Exact diagnostic schema date-time negative tests
         run: '"$RUNNER_TEMP/samrad-combined-venv/bin/python" -B -m unittest discover -s tests -p test_samrad_combined_schema.py -v'
+      - name: Exact CLI builder preflight with empty synthetic token
+        run: |
+          "$RUNNER_TEMP/samrad-combined-venv/bin/python" -B -c 'import sys,json; sys.path.insert(0,"tests"); from test_samrad_combined_transport_gis import run_entry_preflight; print(json.dumps(run_entry_preflight(),sort_keys=True))'
       - name: Full-size synthetic replay with exact isolated runtime
         run: '"$RUNNER_TEMP/samrad-combined-venv/bin/python" -B -m unittest discover -s tests -p test_samrad_combined_transport_gis.py -v'
