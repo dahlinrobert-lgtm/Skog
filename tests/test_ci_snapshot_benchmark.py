@@ -312,6 +312,24 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual([e[3] for e in result.events if e[0] == "start"], [1, 2])
         self.assertEqual([e[3] for e in result.events if e[0] == "success"], [1, 2])
 
+    def test_pinned_factory_subtests_have_distinct_stable_ids(self):
+        import runpy
+        root = Path(__file__).resolve().parents[1]
+        fixture = root / "tests/fixtures/project_manager_pm036_r4_prototype.py"
+        cls = runpy.run_path(str(fixture))["StatusEngineTests"]
+        method = "test_67_revision_pin_validerar_typer_generationer_och_statusar"
+        receipts = []
+        for _ in range(2):
+            result = unittest.TextTestRunner(
+                stream=io.StringIO(), resultclass=benchmark.RecordingResult).run(
+                    unittest.TestSuite([cls(method)]))
+            self.assertTrue(result.wasSuccessful())
+            ids = [e[1] for e in result.events if e[0] == "subtest_pass"]
+            self.assertEqual(len(ids), 5)
+            self.assertEqual(len(set(ids)), 5)
+            receipts.append(ids)
+        self.assertEqual(*receipts)
+
     def test_mutated_id_during_setup_and_subtest_uses_frozen_identity(self):
         class MutatesId(unittest.TestCase):
             def setUp(self):

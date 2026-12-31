@@ -101,6 +101,33 @@ def select(suite, modules):
     return result
 
 
+# This received PM-036 fixture is byte-pinned by its independent reviewer.
+# Its five lambda arguments have process-local repr addresses. Keep the fixture
+# unchanged and identify these exact factories by their reviewed source lines.
+_PINNED_FACTORY_TEST = (
+    "<run_path>.StatusEngineTests.test_67_revision_pin_validerar_typer_generationer_och_statusar"
+)
+_PINNED_FACTORY_SHA256 = "bbfc82d1a85807e67b84f5f722b095fb19446e74f8ff9368d9e7613aa40f8b37"
+
+
+def subtest_description(ident, test):
+    if ident != _PINNED_FACTORY_TEST:
+        return f"{ident} {test._subDescription()}"
+    from types import FunctionType
+    fixture = Path(__file__).resolve().parents[1] / "tests/fixtures/project_manager_pm036_r4_prototype.py"
+    if (set(test.params) != {"factory"}
+            or hashlib.sha256(fixture.read_bytes()).hexdigest() != _PINNED_FACTORY_SHA256):
+        raise ValueError("unrecognized pinned subtest fixture")
+    factory = test.params["factory"]
+    if (type(factory) is not FunctionType or factory.__module__ != "<run_path>"
+            or factory.__qualname__ !=
+            "StatusEngineTests.test_67_revision_pin_validerar_typer_generationer_och_statusar.<locals>.<lambda>"
+            or Path(factory.__code__.co_filename).resolve() != fixture.resolve()
+            or factory.__code__.co_firstlineno not in (2389, 2390, 2391, 2392, 2393)):
+        raise ValueError("unrecognized pinned subtest factory")
+    return f"{ident} (factory_source_line={factory.__code__.co_firstlineno})"
+
+
 class RecordingResult(unittest.TextTestResult):
     def __init__(self, *args, discovered_ids=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -127,7 +154,7 @@ class RecordingResult(unittest.TextTestResult):
         if is_subtest:
             # _SubTest.id() calls parent.id() again. A test may replace that
             # method during setUp or execution; use the frozen parent identity.
-            description = f"{ident} {test._subDescription()}"
+            description = subtest_description(ident, test)
             ident = "subtest-sha256:" + hashlib.sha256(description.encode()).hexdigest()
         self.events.append([kind, ident, extra, ordinal])
 
