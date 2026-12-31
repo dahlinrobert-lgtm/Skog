@@ -1,0 +1,105 @@
+name: Samråd pinned history identity audit (HOLD)
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_history_audit:
+        description: Confirm separately owner-approved 48-object aggregate identity audit
+        type: boolean
+        required: true
+        default: false
+      approval_execution_sha:
+        description: Exact approved immutable execution commit
+        type: string
+        required: true
+      approval_workflow_sha:
+        description: Exact approved workflow revision on main
+        type: string
+        required: true
+      approval_pins_sha256:
+        description: Exact approved archive pins digest
+        type: string
+        required: true
+      approval_cohort_sha256:
+        description: Exact approved profile cohort digest
+        type: string
+        required: true
+      approval_bundle_sha256:
+        description: Exact approved retained bundle pin digest
+        type: string
+        required: true
+permissions: {}
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Validate owner approval before any checkout
+        env:
+          REQUEST_REF: ${{ github.ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          REQUEST_REPO: ${{ github.repository }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          CONFIRM: ${{ inputs.confirm_history_audit }}
+          APPROVED_EXECUTION: ${{ inputs.approval_execution_sha }}
+          APPROVED_WORKFLOW: ${{ inputs.approval_workflow_sha }}
+          APPROVED_PINS: ${{ inputs.approval_pins_sha256 }}
+          APPROVED_COHORT: ${{ inputs.approval_cohort_sha256 }}
+          APPROVED_BUNDLE: ${{ inputs.approval_bundle_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$REQUEST_REF" != refs/heads/main ||
+                "$EVENT_NAME" != workflow_dispatch ||
+                "$REQUEST_REPO" != dahlinrobert-lgtm/Skog ||
+                "$WORKFLOW_REF" != dahlinrobert-lgtm/Skog/.github/workflows/samrad-history-identity-audit.yml@refs/heads/main ||
+                "$ACTOR" != dahlinrobert-lgtm || "$TRIGGERING_ACTOR" != dahlinrobert-lgtm ||
+                "$RUN_ATTEMPT" != 1 || "$CONFIRM" != true ||
+                "$APPROVED_EXECUTION" != b9c59bd98e231981281c060127094bc2f67a5534 ||
+                ! "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ || "$APPROVED_WORKFLOW" != "$WORKFLOW_SHA" ||
+                "$APPROVED_PINS" != 921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287 ||
+                "$APPROVED_COHORT" != c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662 ||
+                "$APPROVED_BUNDLE" != 075116bf9a083c0a8e1295e4af95ee7e60f2362ca4984deb840680e38fb4e00a ]]; then
+            echo "HOLD: history approval gate rejected; no checkout or payload read"
+            exit 1
+          fi
+          echo "PASS: exact history approval gate"
+  audit:
+    needs: gate
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'dahlinrobert-lgtm/Skog' && github.actor == 'dahlinrobert-lgtm' && github.triggering_actor == 'dahlinrobert-lgtm' && github.run_attempt == '1' && inputs.confirm_history_audit == true && inputs.approval_execution_sha == 'b9c59bd98e231981281c060127094bc2f67a5534' && inputs.approval_workflow_sha == github.workflow_sha && inputs.approval_pins_sha256 == '921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287' && inputs.approval_cohort_sha256 == 'c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662' && inputs.approval_bundle_sha256 == '075116bf9a083c0a8e1295e4af95ee7e60f2362ca4984deb840680e38fb4e00a'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'b9c59bd98e231981281c060127094bc2f67a5534'
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            docs/snapshot-rehearsals
+      - name: Verify immutable checkout
+        run: test "$(git rev-parse HEAD)" = "b9c59bd98e231981281c060127094bc2f67a5534"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify all three metadata digests before reader
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' '921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287' docs/snapshot-rehearsals/samrad-s3d-pins-20261230.json 'c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662' docs/snapshot-rehearsals/samrad-s3d-profile-cohort-20261230.json '075116bf9a083c0a8e1295e4af95ee7e60f2362ca4984deb840680e38fb4e00a' docs/snapshot-rehearsals/samrad-s3d-history-bundle-20261231.json | sha256sum --check --status
+      - name: Bounded aggregate history identity comparison
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CONFIRM_HISTORY_AUDIT: ${{ inputs.confirm_history_audit }}
+          EXPECTED_EXECUTION_SHA: 'b9c59bd98e231981281c060127094bc2f67a5534'
+          APPROVED_EXECUTION_SHA: ${{ inputs.approval_execution_sha }}
+          APPROVED_WORKFLOW_SHA: ${{ inputs.approval_workflow_sha }}
+          APPROVED_PINS_SHA256: ${{ inputs.approval_pins_sha256 }}
+          APPROVED_COHORT_SHA256: ${{ inputs.approval_cohort_sha256 }}
+          APPROVED_BUNDLE_SHA256: ${{ inputs.approval_bundle_sha256 }}
+        run: python -B -m scripts.samrad_history_audit_cli

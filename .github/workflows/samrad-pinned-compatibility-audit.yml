@@ -11,6 +11,10 @@ on:
       - "scripts/samrad_history_parity.py"
       - "scripts/samrad_history_audit.py"
       - "scripts/samrad_history_host.py"
+      - "scripts/samrad_history_audit_cli.py"
+      - "tests/test_samrad_history_audit_cli.py"
+      - "tests/test_samrad_history_workflow.py"
+      - ".github/workflows/samrad-history-identity-audit.yml"
       - "tests/test_samrad_history_host.py"
       - "tests/test_samrad_history_audit.py"
       - "docs/snapshot-rehearsals/samrad-s3d-history-bundle-20261231.json"
@@ -106,6 +110,11 @@ jobs:
         run: |
           python -B -m unittest discover -s tests -p test_samrad_history_host.py -v
           python -B -m scripts.samrad_history_host
+      - name: Test owner-gated history CLI and manual workflow offline
+        if: github.event_name == 'pull_request'
+        run: |
+          python -B -m unittest discover -s tests -p test_samrad_history_audit_cli.py -v
+          python -B -m unittest discover -s tests -p test_samrad_history_workflow.py -v
   audit:
     needs: tests
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_archive_audit == true && inputs.approval_commit_sha == '23c03a5f073a1eb4b826f511a91428d1396eb384' && inputs.approval_pins_sha256 == '921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287' && inputs.approval_cohort_sha256 == 'c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662' && github.run_attempt == '1'
