@@ -23,11 +23,23 @@ class DependencyManifestTests(unittest.TestCase):
                     if line.strip().startswith(prefix)]
         self.assertEqual(commands, ["-r .github/ci/snapshot-requirements.txt"] * 2)
         manifest = (root / ".github/ci/snapshot-requirements.txt").read_text(encoding="utf-8")
-        # Freeze the exact pre-promotion installation constraints as a regression.
+        # Preserve every legacy direct requirement; the new constraint must not
+        # turn attrs from a transitive dependency into an explicit request.
         legacy = ("playwright numpy rasterio shapely pyproj geopandas pyogrio requests "
                   "tifffile jsonschema mapbox-vector-tile "
                   "'azure-identity>=1.17,<2' 'azure-storage-blob>=12.20,<13'")
-        self.assertEqual(manifest.splitlines(), shlex.split(legacy))
+        self.assertEqual(manifest.splitlines(),
+                         shlex.split(legacy) + ["-c snapshot-constraints.txt"])
+        constraints = (root / ".github/ci/snapshot-constraints.txt").read_text(encoding="utf-8")
+        self.assertEqual(constraints.splitlines(), ["attrs==26.1.0"])
+        from scripts.samrad_combined_runtime import PACKAGES
+        self.assertEqual(constraints.splitlines(), ["attrs==" + PACKAGES["attrs"]])
+        benchmark_workflow = (root / ".github/workflows/snapshot-store-benchmark.yml").read_text(encoding="utf-8")
+        benchmark_commands = [line.strip()[len(prefix):] for line in benchmark_workflow.splitlines()
+                              if line.strip().startswith(prefix)]
+        self.assertEqual(benchmark_commands, ["-r .github/ci/snapshot-requirements.txt"] * 2)
+        self.assertEqual(workflow.count('      - ".github/ci/snapshot-constraints.txt"'), 2)
+        self.assertEqual(benchmark_workflow.count('      - ".github/ci/snapshot-constraints.txt"'), 1)
 
 
 
@@ -299,6 +311,24 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(result.testsRun, 2)
         self.assertEqual([e[3] for e in result.events if e[0] == "start"], [1, 2])
         self.assertEqual([e[3] for e in result.events if e[0] == "success"], [1, 2])
+
+    def test_pinned_factory_subtests_have_distinct_stable_ids(self):
+        import runpy
+        root = Path(__file__).resolve().parents[1]
+        fixture = root / "tests/fixtures/project_manager_pm036_r4_prototype.py"
+        cls = runpy.run_path(str(fixture))["StatusEngineTests"]
+        method = "test_67_revision_pin_validerar_typer_generationer_och_statusar"
+        receipts = []
+        for _ in range(2):
+            result = unittest.TextTestRunner(
+                stream=io.StringIO(), resultclass=benchmark.RecordingResult).run(
+                    unittest.TestSuite([cls(method)]))
+            self.assertTrue(result.wasSuccessful())
+            ids = [e[1] for e in result.events if e[0] == "subtest_pass"]
+            self.assertEqual(len(ids), 5)
+            self.assertEqual(len(set(ids)), 5)
+            receipts.append(ids)
+        self.assertEqual(*receipts)
 
     def test_mutated_id_during_setup_and_subtest_uses_frozen_identity(self):
         class MutatesId(unittest.TestCase):

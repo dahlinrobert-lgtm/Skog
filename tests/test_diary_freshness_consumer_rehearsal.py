@@ -114,8 +114,10 @@ class ConsumerTests(unittest.TestCase):
                  lambda x: x.update(global_age=0),
                  lambda x: x["scopes"].reverse(),
                  lambda x: x["map"].update(payload={"points": []})]
-        for edit in edits:
-            with self.subTest(edit=edit):
+        labels = ("coverage", "age", "missing_scope", "map_authority",
+                  "customer_release", "global_age", "scope_order", "map_payload")
+        for label, edit in zip(labels, edits, strict=True):
+            with self.subTest(case=label):
                 forged = d.parse(raw); edit(forged); b = d.raw(forged)
                 with self.assertRaises(d.Hold): c.accept(b, d.sha(b), *args, 2)
 

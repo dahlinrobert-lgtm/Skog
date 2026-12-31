@@ -14,6 +14,7 @@ on:
       - "scripts/ci_snapshot_benchmark.py"
       - "scripts/ci_snapshot_candidate_mode.py"
       - ".github/ci/snapshot-requirements.txt"
+      - ".github/ci/snapshot-constraints.txt"
       - ".github/ci/snapshot-timing-profile.json"
       - ".github/ci/snapshot-route.json"
   push:
@@ -30,6 +31,7 @@ on:
       - "scripts/ci_snapshot_benchmark.py"
       - "scripts/ci_snapshot_candidate_mode.py"
       - ".github/ci/snapshot-requirements.txt"
+      - ".github/ci/snapshot-constraints.txt"
       - ".github/ci/snapshot-timing-profile.json"
       - ".github/ci/snapshot-route.json"
 permissions:

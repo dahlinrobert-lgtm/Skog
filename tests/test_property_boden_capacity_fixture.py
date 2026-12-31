@@ -186,12 +186,13 @@ class BodenP0aPlannedZipFixtureTests(unittest.TestCase):
 
     def test_pin_mismatch_and_invalid_input_hold(self):
         data = self.archive()
-        for kw in (dict(expected_zip_bytes=len(data)+1),
-                   dict(expected_zip_sha256="0"*64),
-                   dict(expected_zip_bytes=True),
-                   dict(archive_bytes=bytearray(data)),
-                   dict(expected_zip_sha256=None)):
-            with self.subTest(kw=kw):
+        cases = (("wrong_size", dict(expected_zip_bytes=len(data)+1)),
+                 ("wrong_hash", dict(expected_zip_sha256="0"*64)),
+                 ("boolean_size", dict(expected_zip_bytes=True)),
+                 ("mutable_archive", dict(archive_bytes=bytearray(data))),
+                 ("missing_hash", dict(expected_zip_sha256=None)))
+        for label, kw in cases:
+            with self.subTest(case=label):
                 r = self.replay(data, **kw)
                 self.assertEqual(r["reason"], "synthetic_zip_pin_mismatch")
                 self.assertIsNone(r["required_increment_bytes"])

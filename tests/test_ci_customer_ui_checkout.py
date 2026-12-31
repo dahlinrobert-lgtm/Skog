@@ -90,8 +90,10 @@ class ReportTests(unittest.TestCase):
                 "commit", "-qm", "fixture")
             revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
             self.assertEqual(c.verify_checkout(root, "full", revision)["data_materialized"], 1)
-            for mode, rev in (("bad", revision), ("full", "wrong"), ("sparse", revision)):
-                with self.subTest(mode=mode, rev=rev), self.assertRaises(ValueError):
+            for label, mode, rev in (("bad_mode", "bad", revision),
+                                     ("wrong_revision", "full", "wrong"),
+                                     ("sparse_claim_on_full", "sparse", revision)):
+                with self.subTest(case=label), self.assertRaises(ValueError):
                     c.verify_checkout(root, mode, rev)
             git("sparse-checkout", "set", "--no-cone", "/*", "!/data/")
             report = c.verify_checkout(root, "sparse", revision)

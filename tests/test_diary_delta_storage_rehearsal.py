@@ -109,10 +109,12 @@ class DiaryDelta(unittest.TestCase):
             lambda a: a["attempts"].pop(),
             lambda a: a["versions"].update({"0"*64: ["a", "b", {}]}),
         )
-        for mutation in mutations:
+        labels = ("missing_version", "altered_title", "missing_ref", "receipt_stamp",
+                  "false_complete", "missing_attempt", "extra_version")
+        for label, mutation in zip(labels, mutations, strict=True):
             altered = copy.deepcopy(archive)
             mutation(altered)
-            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+            with self.subTest(case=label), self.assertRaises(ValueError):
                 restore(altered, self.pins)
 
     def test_anchor_rejects_repacked_altered_observation(self):

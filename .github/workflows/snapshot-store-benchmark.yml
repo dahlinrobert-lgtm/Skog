@@ -6,6 +6,7 @@ on:
       - "scripts/ci_snapshot_benchmark.py"
       - "tests/test_ci_snapshot_benchmark.py"
       - ".github/ci/snapshot-requirements.txt"
+      - ".github/ci/snapshot-constraints.txt"
       - ".github/ci/snapshot-timing-profile.json"
   workflow_dispatch:
 permissions:

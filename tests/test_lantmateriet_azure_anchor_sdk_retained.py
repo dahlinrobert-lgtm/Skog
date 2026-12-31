@@ -242,8 +242,8 @@ class RetainedScopeTests(unittest.TestCase):
     def test_same_or_nested_roots_rejected(self):
         sub=self.parent/"nested"
         sub.mkdir()
-        for other in (self.parent,sub,self.base):
-            with self.subTest(other=other),self.assertRaises(ActivationRejected):
+        for relation, other in (("same", self.parent), ("nested", sub), ("ancestor", self.base)):
+            with self.subTest(relation=relation),self.assertRaises(ActivationRejected):
                 provision_retained_scope(self.parent,other,**cfg())
 
     def test_partial_provision_reservation_never_reused(self):
