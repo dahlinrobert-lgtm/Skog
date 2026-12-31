@@ -11,3 +11,5 @@ jsonschema
 mapbox-vector-tile
 azure-identity>=1.17,<2
 azure-storage-blob>=12.20,<13
+# Match the existing Samrad runtime identity pin (CI only).
+attrs==26.1.0
