@@ -1,0 +1,61 @@
+{
+  "selected_wheels": {
+    "attrs": {
+      "requested": false,
+      "version": "26.1.0",
+      "wheel_sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+    },
+    "certifi": {
+      "requested": false,
+      "version": "2026.11.20",
+      "wheel_sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+    },
+    "jsonschema": {
+      "requested": true,
+      "version": "4.26.0",
+      "wheel_sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce"
+    },
+    "jsonschema-specifications": {
+      "requested": false,
+      "version": "2025.9.1",
+      "wheel_sha256": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe"
+    },
+    "numpy": {
+      "requested": true,
+      "version": "2.6.0",
+      "wheel_sha256": "9c1737987e8ec612b39a357447e3a6a4d5dbb385b05aa234ea913b2dacd3ecf4"
+    },
+    "pyproj": {
+      "requested": true,
+      "version": "3.8.0",
+      "wheel_sha256": "6b34cec6bdd66b721980c003cc2a0fce0cab7949444ad037fc2a7ecb6f3b996c"
+    },
+    "referencing": {
+      "requested": false,
+      "version": "0.37.0",
+      "wheel_sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231"
+    },
+    "rpds-py": {
+      "requested": false,
+      "version": "2026.12.2",
+      "wheel_sha256": "766949b55603920e450a9f38025af80cedd35d0af0237162067d929efa82aa9f"
+    },
+    "shapely": {
+      "requested": true,
+      "version": "2.2.0",
+      "wheel_sha256": "650a5f4d8a8e3c96982079d8c99b6ddbe6602bbd1e34c75c2b95dbc0d28ac997"
+    },
+    "typing-extensions": {
+      "requested": false,
+      "version": "4.16.0",
+      "wheel_sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    }
+  },
+  "typing_extensions_record": {
+    "installed_files_sha256": "e317e26c96987e0dc123b1d03af8fad4f7a36941c8a1fd7e40e3f5357ce90a22",
+    "outside_root_entries": 0,
+    "unhashed_entries": 2,
+    "verified_files": 5
+  },
+  "pip_version": "25.0.1"
+}

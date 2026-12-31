@@ -1,5 +1,7 @@
 """Offline qualification contract tests; never execute pip or fetch packages."""
 import copy
+import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,18 +10,27 @@ from unittest.mock import patch, Mock
 from scripts import samrad_combined_bootstrap_probe as probe
 
 
-def report():
-    return {"version": "1", "install": [
-        {"metadata": {"name": name, "version": version},
-         "requested": name in probe.DIRECT, "is_direct": False, "is_yanked": False,
-         "download_info": {"url": "https://files.pythonhosted.org/packages/synthetic.whl",
-                           "archive_info": {"hashes": {"sha256": "a"*64}}}}
-        for name, version in probe.EXPECTED.items()]}
+def report(wheelhouse):
+    items = []
+    for name, version in probe.EXPECTED.items():
+        path = wheelhouse / (name + ".whl")
+        raw = name.encode()
+        path.write_bytes(raw)
+        items.append({"metadata": {"name": name, "version": version},
+                      "requested": name in probe.DIRECT, "is_direct": False, "is_yanked": False,
+                      "download_info": {"url": path.as_uri(),
+                                        "archive_info": {"hashes": {"sha256": hashlib.sha256(raw).hexdigest()}}}})
+    return {"version": "1", "install": items}
 
 
 class BootstrapContractTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.wheelhouse = Path(self.temp.name).resolve()
+
     def test_exact_closure_wheel_provenance(self):
-        selected = probe.selected_wheels(report())
+        selected = probe.selected_wheels(report(self.wheelhouse), self.wheelhouse)
         self.assertEqual(set(selected), set(probe.EXPECTED))
         self.assertEqual(sum(row["requested"] for row in selected.values()), 4)
         self.assertEqual(selected["typing-extensions"]["version"], "4.16.0")
@@ -28,7 +39,7 @@ class BootstrapContractTests(unittest.TestCase):
     def test_reject_wrong_closure(self):
         for mutation in ("duplicate", "missing", "extra", "name", "version", "requested", "direct", "yanked"):
             with self.subTest(mutation=mutation):
-                value = report()
+                value = report(self.wheelhouse)
                 item = value["install"][0]
                 if mutation == "duplicate": value["install"][-1] = copy.deepcopy(item)
                 elif mutation == "missing": value["install"].pop()
@@ -39,20 +50,41 @@ class BootstrapContractTests(unittest.TestCase):
                 elif mutation == "direct": item["is_direct"] = True
                 elif mutation == "yanked": item["is_yanked"] = True
                 with self.assertRaises((ValueError, KeyError)):
-                    probe.selected_wheels(value)
+                    probe.selected_wheels(value, self.wheelhouse)
 
     def test_reject_unreviewed_wheel_metadata(self):
         for url in ("http://files.pythonhosted.org/a.whl", "https://example.com/a.whl",
                     "https://files.pythonhosted.org/a.tar.gz", "https://files.pythonhosted.org/a.whl?x=1",
                     "https://files.pythonhosted.org@elsewhere.com/a.whl"):
-            value = report()
+            value = report(self.wheelhouse)
             value["install"][0]["download_info"]["url"] = url
             with self.assertRaises(ValueError):
-                probe.selected_wheels(value)
-        value = report()
+                probe.selected_wheels(value, self.wheelhouse)
+        value = report(self.wheelhouse)
         value["install"][0]["download_info"]["archive_info"]["hashes"]["sha256"] = "not-a-hash"
         with self.assertRaises(ValueError):
-            probe.selected_wheels(value)
+            probe.selected_wheels(value, self.wheelhouse)
+
+    def test_bytes_and_extras_rejected(self):
+        value = report(self.wheelhouse)
+        path = self.wheelhouse / (next(iter(probe.EXPECTED)) + ".whl")
+        path.write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            probe.selected_wheels(value, self.wheelhouse)
+        value = report(self.wheelhouse)
+        (self.wheelhouse / "extra.whl").write_bytes(b"extra")
+        with self.assertRaises(ValueError):
+            probe.selected_wheels(value, self.wheelhouse)
+
+    def test_lock_matches_observed_pin(self):
+        raw = (probe.ROOT / "docs/snapshot-rehearsals" / probe.BOOTSTRAP_PIN).read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), probe.BOOTSTRAP_SHA256)
+        pin = json.loads(raw)
+        self.assertEqual(pin["pip_version"], "25.0.1")
+        lines = (probe.ROOT / ".github/ci/samrad-combined-wheels.txt").read_text().splitlines()
+        self.assertEqual(set(lines), {f"{name}=={row['version']} --hash=sha256:{row['wheel_sha256']}"
+                                     for name,row in pin["selected_wheels"].items()})
+        self.assertEqual(set(pin["selected_wheels"]), set(probe.EXPECTED))
 
     def test_installed_isolation_inventory(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -88,7 +120,7 @@ class BootstrapContractTests(unittest.TestCase):
         route = (path/"ci/samrad-combined-bootstrap.sh").read_text()
         self.assertIn("pull_request:", qualification)
         for token in ("workflow_dispatch:", "schedule:", "pull_request_target:", "GITHUB_TOKEN:",
-                      "upload-artifact", "contents: write", "samrad_combined_audit_cli"):
+                      "upload-artifact", "contents: write", "-m scripts.samrad_combined_audit_cli"):
             self.assertNotIn(token, qualification)
         for workflow in (qualification, live):
             self.assertIn("bash .github/ci/samrad-combined-bootstrap.sh", workflow)
@@ -98,7 +130,7 @@ class BootstrapContractTests(unittest.TestCase):
         self.assertIn("EXPECTED_EXECUTION_SHA: UNBOUND", live)
         self.assertIn("ref: UNBOUND", live)
         for token in ("--index-url https://pypi.org/simple", "--only-binary=:all:", "--retries 0",
-                      "--no-cache-dir", "timeout --kill-after=5s 180s", "samrad_combined_bootstrap_probe"):
+                      "--no-cache-dir", "timeout --kill-after=5s 90s", "--no-deps --require-hashes", "--no-index --find-links", "samrad_combined_bootstrap_probe"):
             self.assertIn(token, route)
         constraints = (path/"ci/samrad-combined-runtime-constraints.txt").read_text().splitlines()
         self.assertEqual(dict(line.split("==") for line in constraints), probe.EXPECTED)
