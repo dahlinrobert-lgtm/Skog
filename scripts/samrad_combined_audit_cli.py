@@ -16,6 +16,7 @@ from .samrad_combined_candidate import _compose
 from .samrad_combined_transport import _Transport, SYNTHETIC_TOKEN
 from .samrad_combined_replay import _report
 from .samrad_combined_runtime import observe_runtime
+from .samrad_combined_schema import strict_format_checker
 from .samrad_dual_profile_audit import _read_metadata
 from .samrad_history_audit_cli import METADATA, OWNER, checkout_head
 from .samrad_history_host import ROOT, apply_host_limits, load_identity_helpers
@@ -73,19 +74,26 @@ def verified_checkout(root, expected):
         check=True, capture_output=True, timeout=5).stdout
 
 
-def load_replay(root):
-    helpers = load_identity_helpers(root / "scripts/build_harvest_event_bundle.py")
+def load_schema_check(root):
+    """Pinned validator with a diagnostic-local mandatory date-time checker."""
     schema = decode(pinned_bytes(root / "data-platform/schemas/event-bundle.schema.json", SCHEMA_SHA256))
     path = root / "data-platform/scripts/validate_event_bundle.py"
     source = pinned_bytes(path, VALIDATOR_SHA256)
     validator = types.ModuleType("combined_audit_validator")
     validator.__file__ = str(path)
     exec(compile(source, str(path), "exec"), validator.__dict__)
+    validator.FormatChecker = strict_format_checker
+    return lambda bundle: not validator.validate_bundle(bundle, schema)
+
+
+def load_replay(root):
+    helpers = load_identity_helpers(root / "scripts/build_harvest_event_bundle.py")
+    schema_check = load_schema_check(root)
     from . import build_harvest_event_bundle as builder
     if builder.__file__ != str(root / "scripts/build_harvest_event_bundle.py"):
         raise ValueError("builder path HOLD")
     return dict(builder=builder.build_bundle,
-                schema_check=lambda bundle: not validator.validate_bundle(bundle, schema),
+                schema_check=schema_check,
                 **helpers)
 
 

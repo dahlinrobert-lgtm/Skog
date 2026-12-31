@@ -5,10 +5,9 @@ import resource
 import subprocess
 import sys
 import time
-import types
 import unittest
 from scripts.samrad_history_host import ROOT, apply_host_limits, load_identity_helpers
-from test_samrad_combined_replay_gis import pinned_bytes
+from scripts.samrad_combined_audit_cli import load_schema_check
 from test_samrad_combined_transport import full_size_transport
 
 
@@ -16,13 +15,7 @@ def run_probe(*, real_gis=True):
     started=time.monotonic()
     apply_host_limits()
     helpers=load_identity_helpers(ROOT/"scripts/build_harvest_event_bundle.py")
-    schema=json.loads(pinned_bytes(ROOT/"data-platform/schemas/event-bundle.schema.json",
-                 "c87ca00397efd0cdb759f8997cf3912351c62915f3ad9b87954a42a119f31f6d"))
-    path=ROOT/"data-platform/scripts/validate_event_bundle.py"
-    source=pinned_bytes(path,"404eff4d4bb3114e79df00cc76310ff9fa3934fcaa3ecd12b12e88509d583011")
-    validator=types.ModuleType("synthetic_transport_validator")
-    validator.__file__=str(path)
-    exec(compile(source,str(path),"exec"),validator.__dict__)
+    schema_check=load_schema_check(ROOT)
     if real_gis:
         import pyproj
         pyproj.network.set_network_enabled(False)
@@ -31,7 +24,7 @@ def run_probe(*, real_gis=True):
     else:
         from test_samrad_history_links import fixture_builder
         build_bundle=fixture_builder()
-    report=full_size_transport(build_bundle,lambda b:not validator.validate_bundle(b,schema),helpers)
+    report=full_size_transport(build_bundle,schema_check,helpers)
     report.update(geometry_mode="GIS" if real_gis else "STUB",runtime_identity_qualified=False,
                   peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
                   elapsed_seconds=round(time.monotonic()-started,3))
