@@ -110,12 +110,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12.16"
-      - name: Proposed isolated binary dependency bootstrap (not yet qualified)
+      - name: Shared isolated binary bootstrap (not yet qualified)
         shell: bash
-        run: |
-          set -euo pipefail
-          python -m venv "$RUNNER_TEMP/samrad-combined-venv"
-          "$RUNNER_TEMP/samrad-combined-venv/bin/python" -m pip --isolated install --disable-pip-version-check --only-binary=:all: --no-cache-dir --retries 0 --timeout 15 -r .github/ci/samrad-combined-runtime-requirements.txt
+        run: bash .github/ci/samrad-combined-bootstrap.sh
       - name: Bounded aggregate combined replay
         env:
           GITHUB_TOKEN: ${{ github.token }}

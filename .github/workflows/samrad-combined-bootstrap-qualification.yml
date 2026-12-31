@@ -1,0 +1,44 @@
+name: Samråd isolated bootstrap qualification (synthetic only)
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/samrad-combined-bootstrap-qualification.yml"
+      - ".github/workflows/samrad-combined-replay-audit.yml"
+      - ".github/ci/samrad-combined-bootstrap.sh"
+      - ".github/ci/samrad-combined-runtime-constraints.txt"
+      - ".github/ci/samrad-combined-runtime-requirements.txt"
+      - "scripts/samrad_combined_bootstrap_probe.py"
+      - "tests/test_samrad_combined_bootstrap_probe.py"
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      PROJ_NETWORK: "OFF"
+      PYTHONNOUSERSITE: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+            docs/snapshot-rehearsals
+            data-platform/schemas
+            data-platform/scripts
+            .github/ci
+            .github/workflows
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+      - name: Offline qualification contract tests
+        run: python -B -m unittest discover -s tests -p test_samrad_combined_bootstrap_probe.py -v
+      - name: Shared isolated binary bootstrap (only package index access)
+        shell: bash
+        run: bash .github/ci/samrad-combined-bootstrap.sh
+      - name: Full-size synthetic replay with exact isolated runtime
+        run: '"$RUNNER_TEMP/samrad-combined-venv/bin/python" -B -m unittest discover -s tests -p test_samrad_combined_transport_gis.py -v'
