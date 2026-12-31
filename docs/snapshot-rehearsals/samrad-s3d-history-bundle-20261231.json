@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "repository": "dahlinrobert-lgtm/Skog",
+  "reviewed_commit": "999c5770a39959c5185015750abd5a76b6c3bccd",
+  "pins_sha256": "921db82434d2426a08613f75b88d3685ef8ba16eb04423d9266af1ed288d7287",
+  "cohort_sha256": "c4a97301c31990f23601cc43b17848bc80fab48d1b995f19e1ebb6a0e9e76662",
+  "bundle": {
+    "path": "data/harvest_event_bundle.json",
+    "blob": "a9e0305a33a979a2335246e72318576fbd40c3ca",
+    "bytes": 661668
+  }
+}
