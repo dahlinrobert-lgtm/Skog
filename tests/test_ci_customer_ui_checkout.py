@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import subprocess
 import unittest
+from unittest.mock import patch
 
 from scripts import ci_customer_ui_checkout as c
 
@@ -171,9 +172,12 @@ class ReportTests(unittest.TestCase):
     def test_current_workflow_preserves_frozen_test_sequence(self):
         root = Path(__file__).resolve().parents[1]
         commands = c.commands(root)
-        self.assertEqual(len(commands), 24)
-        self.assertEqual(hashlib.sha256(json.dumps(commands, separators=(",", ":")).encode()).hexdigest(),
+        self.assertEqual(len(commands), 25)
+        self.assertEqual(commands[-1], c.Q0_COMMAND)
+        self.assertEqual(hashlib.sha256(json.dumps(commands[:-1], separators=(",", ":")).encode()).hexdigest(),
                          "37b309d8cb575b6da607ddc39aaac07c1a47cdde311e959c2438a1ecef247333")
+        self.assertEqual(hashlib.sha256(json.dumps(commands, separators=(",", ":")).encode()).hexdigest(),
+                         "bb5c2f6d08fdb4c64c87ba560ba9354646fdd7b96d4ea79e44f7e34f5b5d84a1")
 
     def test_explicit_full_fallback_preserves_frozen_test_sequence(self):
         root = Path(__file__).resolve().parents[1]
@@ -183,7 +187,7 @@ class ReportTests(unittest.TestCase):
             p = Path(tmp) / c.WORKFLOW
             p.parent.mkdir(parents=True)
             p.write_bytes(fallback)
-            self.assertEqual(c.workflow_digest(Path(tmp)), c.PINNED_FALLBACK_WORKFLOW_SHA256)
+            self.assertEqual(c.workflow_digest(Path(tmp)), c.Q0_FALLBACK_WORKFLOW_SHA256)
             self.assertEqual(c.commands(Path(tmp)), c.commands(root))
 
     def test_promotion_binding_does_not_accept_historical_reports(self):
@@ -200,7 +204,11 @@ class ReportTests(unittest.TestCase):
     def test_pinned_and_historical_full_sparse_pairs_preserve_commands(self):
         root = Path(__file__).resolve().parents[1]
         raw = (root / c.WORKFLOW).read_bytes()
-        sparse = raw.replace(b"UI_CHECKOUT_MODE: full", b"UI_CHECKOUT_MODE: sparse")
+        q0_block = (b"\n      - name: Check PM-035 static symbol source and recognition contracts (no browser)\n"
+                    b"        working-directory: " + c.Q0_DIRECTORY.encode() + b"\n"
+                    b"        run: " + c.Q0_COMMAND.encode() + b"\n")
+        self.assertTrue(raw.endswith(q0_block))
+        sparse = raw[:-len(q0_block)].replace(b"UI_CHECKOUT_MODE: full", b"UI_CHECKOUT_MODE: sparse")
         full = sparse.replace(b"UI_CHECKOUT_MODE: sparse", b"UI_CHECKOUT_MODE: full")
         self.assertEqual(sparse.count(b"uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262"), 2)
         self.assertEqual(sparse.count(b"uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020"), 1)
@@ -222,7 +230,17 @@ class ReportTests(unittest.TestCase):
                 with self.subTest(digest=digest):
                     p.write_bytes(variant)
                     self.assertEqual(c.workflow_digest(Path(tmp)), digest)
-                    self.assertEqual(c.commands(Path(tmp)), c.commands(root))
+                    self.assertEqual(c.commands(Path(tmp)), c.commands(root)[:-1])
+
+    def test_q0_exact_working_directory_in_benchmark(self):
+        root = Path("/fixture-root")
+        out = "test_a (pkg.C.test_a) ... ok\nRan 1 test in 0.01s\nOK\n"
+        with patch.object(c.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, stdout=out)) as run:
+            self.assertEqual(c.execute(c.Q0_COMMAND, root), [["test_a (pkg.C.test_a)", "pass"]])
+            self.assertEqual(run.call_args.kwargs["cwd"], root / c.Q0_DIRECTORY)
+            self.assertEqual(run.call_args.args[0][-1], c.Q0_COMMAND)
+            c.execute("python3 -B -m unittest -v test_other", root)
+            self.assertEqual(run.call_args.kwargs["cwd"], root)
 
     def test_pinned_workflow_rejects_out_of_contract_drift(self):
         root = Path(__file__).resolve().parents[1]
@@ -237,6 +255,8 @@ class ReportTests(unittest.TestCase):
             raw.replace(b'node-version: "22"', b'node-version: "20"', 1),
             raw.replace(b"contents: read", b"contents: write", 1),
             raw.replace(b"UI_CHECKOUT_MODE: sparse", b"UI_CHECKOUT_MODE: unknown", 1),
+            raw.replace(c.Q0_DIRECTORY.encode(), b"skogskoll/tests", 1),
+            raw.replace(c.Q0_COMMAND.encode(), b"python3 -B -m unittest -v test_fixture", 1),
         )
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / c.WORKFLOW
@@ -250,10 +270,14 @@ class ReportTests(unittest.TestCase):
 
     def test_pinned_benchmark_binding_rejects_other_digest_reports(self):
         reports = self.paired_reports()
-        for digest in (c.PROMOTED_WORKFLOW_SHA256, c.PINNED_WORKFLOW_SHA256):
+        for digest in (c.PROMOTED_WORKFLOW_SHA256, c.PINNED_WORKFLOW_SHA256, c.Q0_WORKFLOW_SHA256):
             for report in reports.values():
                 report["workflow_sha256"] = digest
-            if digest == c.PINNED_WORKFLOW_SHA256:
+            if digest == c.Q0_WORKFLOW_SHA256:
+                self.assertTrue(c.compare_trials(reports, ["node example"], "rev", digest)["reported_parity_all_four"])
+                with self.assertRaises(ValueError):
+                    c.compare_trials(reports, ["node example"], "rev", c.PINNED_WORKFLOW_SHA256)
+            elif digest == c.PINNED_WORKFLOW_SHA256:
                 self.assertTrue(c.compare_trials(
                     reports, ["node example"], "rev", digest
                 )["reported_parity_all_four"])
