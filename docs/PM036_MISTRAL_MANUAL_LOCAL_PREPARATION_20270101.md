@@ -1,0 +1,42 @@
+# PM-036-MANUAL-LOCAL-001 — owner-local preparation and manual consultation (2027-01-01)
+
+Owner reports access to the private home PC and selects option C (local preparation plus a manual consultation pilot). Base `3242e37b28ac20a44a69f16991e0c7bfe3a0e8d3`. This is a staged runbook, not qualification or activation of the API route. The home PC is not accessible to the assistant's execution sandbox, and no local observations have yet been returned. The existing [route readiness](PM036_MISTRAL_API_ROUTE_READINESS.md) remains authoritative: C2d/RG01–12 HOLD, C3/C4 NOT_RUN. The specialist follow-up has been sent; no later technical response was found in the scoped mailbox check. No mailbox contents or private identifiers are included.
+
+## A — owner-local preparation (read-only, no provider contact)
+
+The owner may open a normal non-elevated Windows PowerShell session with no profile, then run only the following diagnostic. It uses PowerShell built-ins and reports command discovery, not binary paths or execution. A Windows Store alias may appear present; presence is not runtime verification. Do not execute discovered tools, install packages, enumerate personal files, inspect credentials/environment, change policy, create keys, enroll identities, connect to GitHub/Mistral, or alter network settings. If any unexpected error or sign-in prompt appears, stop; no retry or fallback.
+
+```powershell
+$PSVersionTable.PSVersion.ToString()
+[pscustomobject]@{
+  OS64Bit = [Environment]::Is64BitOperatingSystem
+  PythonCommand = [bool](Get-Command python.exe -CommandType Application -ErrorAction SilentlyContinue)
+  PyLauncher = [bool](Get-Command py.exe -CommandType Application -ErrorAction SilentlyContinue)
+  GitCommand = [bool](Get-Command git.exe -CommandType Application -ErrorAction SilentlyContinue)
+} | ConvertTo-Json -Compress
+```
+
+Return only the PowerShell version and four booleans in private chat. No account name, device ID, path, token, screenshot or log. This is a capability inventory, not evidence for protected execution, WIF entitlement, egress, revocation, independent witness, cost enforcement or custody. No runtime test has been done on the Windows host. Do not publish owner output to GitHub without separate assessment/approval. No installation, local file write, provider/account interaction or additional cost authorised in A.
+
+Decision: use findings to assess feasibility of the owner-local alternative only. If commands are missing, retain unknown/not ready; no automatic installation or route switch. Identity-only GitHub candidate remains preferred for assessment, not provisioned. Neither route is chosen/approved for live operations.
+
+## B — manually relayed, non-operational pilot
+
+Follow [consultant policy](PROJECT_MANAGER_AI_CONSULTANT.md) and [task allocation](PROJECT_MANAGER_AI_TASK_ALLOCATION.md). Nominate a small synthetic product-quality task: distinguish current, unchanged, delayed and incomplete observations in a hypothetical customer feed without implying deletions or certainty. No repo input, real source data, customers, keys, private files or links. Use a single standalone prompt, delivered manually by the owner only after an exact separate scope decision.
+
+Before sending: confirm provider/actual displayed model or explicitly reported version/unknown, allowed exact prompt and input hash, owner-reviewed terms/data scope, reviewer (ChatGPT), one answer only, 10-minute proposed window, 0 SEK proposed additional spend, max 250 words output (not a hard token cap). No API, tools, web, connectors, attachments, onward transfer, retry or publication. If the selected UI/model would entail new spend or cannot respect the scope, do not send. Exact challenge and assessment key are not published in the public repo. Unknown model/usage remains unknown and prevents formal resource settlement/certification; this is a manual pilot only.
+
+Return the original UTKAST in private chat with actually displayed model label, elapsed time, cost/usage if known, and any scope deviation. ChatGPT checks independently against the synthetic inputs and assesses whether suggestions are actionable without redoing the whole task. Rubric: accuracy (0–2), distinction between observation and certainty (0–2), false-deletion avoidance (0–2), concise usable wording (0–2), scope compliance (0–2); critical misrepresentation/scope violation stops acceptance regardless of score. Note reviewer time, rework and any missing evidence; do not infer savings from one unpaired trial. A later matched solo/joint trial requires the existing PM-037 controls, separate private novel challenges and independent blind reviewer. No pilot result is authority, qualification or publication clearance.
+
+## Continued decision order
+
+| Step | State | Next |
+|---|---|---|
+| A local discovery | STAGED / NOT_RUN | Owner returns minimal categorical output; assess without granting local runner trust. |
+| B manual pilot | STAGED / awaiting exact scope | Owner confirms displayed model, permission to transfer exact synthetic challenge, version/cost/terms; then one manual return and independent review. |
+| C2d vendor-supported route | HOLD | Await specialist response and assess existing vs separate empty workspace; read-only provider observation needs separate authorization. |
+| C3 metadata | NOT_RUN | Exact host/identity/entitlement, independent witness/custody, egress, region/terms/cost and separate one-shot owner decision. |
+| C4 synthetic inference | NOT_RUN | Separate exact prompt/model/operation approval after C3. |
+| C5+ | PLANNED | Matched resource comparison and separately qualified ChatGPT-facing broker, then possible reserve role. |
+
+No new provider request, credential, workspace, workflow, permission, API use, cost, data transfer or result has occurred. No expansion of offline synthetic API tests merely to increase count. Only the documentation and handover are proposed; no central status/index mutation. Main and 26 observed open PRs checked with direct state/head/timestamp and paginated filenames; no overlap found, authoritative completeness unverified (offline preflight REVIEW exit 2, no HOLD). AI-review issue title query zero, five separate review repo PRs visible; incoming directory enumeration unavailable, partial inbox. No auto-merge.
