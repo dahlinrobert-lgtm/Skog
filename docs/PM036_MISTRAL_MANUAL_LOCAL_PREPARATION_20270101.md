@@ -53,3 +53,37 @@ No new provider request, credential, workspace, workflow, permission, API use, c
 Next: owner executes A2 version-only diagnostics and returns version strings plus optional elapsed time and displayed usage/cost of the completed manual pilot if already known (no provider query/retry). Assess actual local feasibility; not WIF or protected execution evidence. Further manual task requires new exact scope, and matched resource study remains separate PM-037 work. C2d/RG01–12 HOLD; C3/C4 NOT_RUN unchanged. No provider/credential/role/workflow/permissions change, additional API call, new test execution on Windows, or production activity in this documentation step. No additional cost incurred by ChatGPT for Mistral API activity; actual manual cost unknown.
 
 Publication preflight: current main confirmed; 26 observed open PRs with direct state/head/time and paginated file lists, no observed overlap, authoritative inventory completeness unverified (offline REVIEW exit 2, no HOLD). AI-review title query zero, five separate review-repo PRs visible, incoming not enumerated; partial inbox. Append-only; no auto-merge.
+
+
+## 2027-01-01 — PM-036-MANUAL-LOCAL-003: version observation and next bounded local/technical practice
+
+#2821 verified merged at `c3aff77814d581dd94563fcce6031a151a2fa378`. Owner returns all three approved version-only commands with version strings (Windows PowerShell 5.1, Python 3.12 and Git for Windows); only broad sanitized status recorded, not patch-level fingerprint, paths, or raw output. All three are positive owner-reported command execution evidence, not independent host attestation, project-code compatibility, secure runner selection, current revocation/egress or credential custody. No runtime error reported. A1/A2 complete for the narrow owner observation. No newer technical vendor response found in the scoped follow-up search; C2d/RG01–12 HOLD, C3/C4 NOT_RUN.
+
+### A3 — propose one local in-memory compatibility smoke (NOT_RUN on owner PC)
+
+Purpose: verify Python isolated invocation and deterministic synthetic request digest/readback in the actual proposed Windows host, not add another API simulation suite. Separate explicit owner approval before local execution. One invocation from ordinary non-elevated PowerShell; ASCII-only fixed stdin snippet, stdlib only, no explicit file writes, package installs, external connections, process launches by script, project checkout, credentials, actual provider request or other inputs. No retry/fallback. Stop on any unexpected prompt/error; return only three booleans or sanitized failure. This does not demonstrate authenticated identity, persistent/witness custody, tamper-proof storage, network denial, protected execution or host qualification. The expected digest is public fixture metadata, not a secret or signature.
+
+```powershell
+@'
+import hashlib, json, sys
+raw = b'{"work_id":"LOCAL-FIXTURE-001","payload":"synthetic-only"}'
+expected = "fdacaf9c874e78e0e2af107b44a84804cfac2912e0d380649561247cc3686090"
+def verify(data):
+    return hashlib.sha256(data).hexdigest() == expected and json.loads(data) == {"work_id":"LOCAL-FIXTURE-001","payload":"synthetic-only"}
+flags = bool(sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode)
+positive = verify(raw)
+negative = not verify(raw.replace(b"only", b"else"))
+print(json.dumps({"isolated_flags":flags,"positive":positive,"changed_rejected":negative}, separators=(",",":")))
+sys.exit(0 if flags and positive and negative else 1)
+'@ | python -I -S -B -
+```
+
+Exact Python snippet run once in the assistant's separate Python 3.12.16 environment with the same Python flags and stdin via shell heredoc: exit 0, three expected true values. No Windows PowerShell or private PC execution claimed. This checks only fixture behavior and interpreter flags; no external enforcement of networking or filesystem. If Windows differs, HOLD the owner-local candidate and assess without automatic fixes. If succeeds, basic local Python feasibility increases, but WIF/host/independent custody remain HOLD; no automatic route choice or new broker deployment.
+
+### B4 — proposed second manual, technical test-design task (NOT_RUN)
+
+One fresh standalone synthetic ordered-history test-design exercise, no real repo/context, no exact challenge/answer key or hash published. Goal: assess whether one manually returned test proposal is technically useful and estimate review overhead, not repeat public offline suites merely to increase count. Reuse earlier manual route and owner-selected UI model as candidate only. Separate exact owner approval, accepted terms, one answer, max 250 words, max 10 min, 0 SEK incremental ceiling; no API/tools/web/connectors, links, files, retry or publication of report. Owner manually measures elapsed time and reports available usage/cost/model label (or unknown); ChatGPT records review and rework effort and independently assesses expected event/baseline behavior. No baseline-matched blind study or actual savings claim, no invented conversion between products, unknowns propagate. No scope approval for this new prompt from prior pilot. PM-037 remains authority for actual resource comparison; matched private challenge and authenticated blind reviewer still needed. If further manual work is not useful or scope/budget cannot be followed, defer rather than create more pilots.
+
+Next: owner reviews this staged procedure, explicitly authorizes A3 and exact B4 scope before execution; report only minimal local categorical result and privately returned UTKAST/known measurements. Then assess whether to continue local preparation or pause pending specialist response. No new provider request, identity/workspace/role/credential, workflow, API, production, or cost change in this checkpoint. The separate GitHub-hosted and owner-local candidates remain unqualified. Existing C2d/RG01–12 HOLD, C3/C4 NOT_RUN unchanged.
+
+Publication preflight: current main confirmed; 26 observed open PRs with direct state/head/time and paginated file lists, no observed overlap, authoritative inventory completeness unverified (offline REVIEW exit 2, no HOLD). AI-review title query zero, five separate review-repo PRs visible, incoming not enumerated; partial inbox. Append-only; no auto-merge.
