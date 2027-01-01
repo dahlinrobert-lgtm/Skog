@@ -65,3 +65,23 @@ Samtliga 12/12 actual HOLD. Ingen budget från tidigare acquisition mocks återa
 | B15d / B16 | Separat ägarbeslut efter verklig visuell/recognition, font, tillgänglighet, grafiska rättigheter och befintliga beta-/securitygrindar. Ingen release på mock eller AI-review. |
 
 B2b.2/B2b.3/B3/C/D/E, tidigare host-HOLD, PM-036 activation, beta/produktion och [intake #2825](https://github.com/dahlinrobert-lgtm/Skog/issues/2825) oförändrade. Inga ändrade SVG, fixtures, kod, workflows eller faktiska mätningar. Dokumentär verifiering mot aktuell D3, obligatoriska main-filer och historisk hostmetadata samt offentliga primärkällor; 12 gate-ID kontrollerade, inga nya runtime-/kodtester. PR scope endast denna doc och design-handover.
+
+
+## 6. D4.1 – ägarens returnerade screening (2027-01-01)
+
+Bas `1a90ba57e3c7d31f6d50b870327f4f6938cb93ec`; [#2845](https://github.com/dahlinrobert-lgtm/Skog/pull/2845) verifierad mergad. Ägaren godkände D4.1 och återkom med UI-observationer och egen uppgift om befintlig VM. Endast minimerade kategorier återges; inga bilder, rådump, hårdvaruidentiteter, serienummer, konton, sökvägar eller exakta kapacitetsvärden förs till repot. Svarens faktiska varaktighet och kostnad är inte oberoende mätta. Ingen agentinitierad hostaccess eller ny operation.
+
+| Fält (D4.1) | Ägarrapporterad kategori |
+|---|---|
+| Edition | HOME |
+| Arkitektur | X64 |
+| Virtualisering | ENABLED |
+| Hypervisor | PRESENT |
+| Tillgängligt RAM | AT_LEAST_12_GIB |
+| Ledig lokal systemvolym | AT_LEAST_80_GIB |
+| Befintlig lokal VM/virtualiseringslösning | NO (egen kännedom, inte uttömmande inventering) |
+| Avsedd privat osynkad/icke-delad lagring | UNKNOWN (ägaren kan skapa en mapp, men har ännu inte uttryckligen bekräftat att avsedd lagring är osynkad och icke-delad) |
+
+7/8 kategorier kända. Hårdvaruscreening positiv, ej resurs-/hostattest. Systeminformation visar aktiv hypervisor och rapporterad virtualiseringsbaserad säkerhet; ingen anledning att sänka dessa skydd. WHP, exakt versions-/drivrutinskompatibilitet, faktisk effektiv konfiguration, paging, custody, kostnad och oberoende E/W/S/A-kontroll fortsatt ej kvalificerade. VirtualBox baspaket fortfarande dokumentär kandidat, ej valt för installation; ingen automatisk fallback.
+
+**D4.1 PARTIAL / ACTUAL_HOLD.** Nästa enda komplettering: ägaren bekräftar YES/NO/UNKNOWN om avsedd lokal lagring kan vara privat, osynkad och icke-delad (ingen mapp skapas eller inspekteras, inga paths eller bilder); detta är endast nominering, inte custody-attest. Vid YES kan nästa dokumentära D5-förslag beredas med separat ägarbeslut före varje nedladdning, installation, konfiguration eller tillkommande kostnad. Vid NO/UNKNOWN fortsatt HOLD. Ingen ytterligare hostprobe, molnresurs, programstart eller ändring av säkerhetsinställningar. Tidigare 12/12 faktiska kontrollgrindar HOLD; 0/30 actual browserfall, 0/45 tidigare actual, 0 deltagare. B15c.3b, Mistral 004, B15d/B16 och PM-036 kvar oförändrade. 50/50 tidigare offlinehistoriska, ej återkörda; endast dokumentationsuppdatering och kategorikontroll.
