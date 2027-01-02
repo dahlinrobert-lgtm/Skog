@@ -1,16 +1,18 @@
-"""Isolated H5/F3 integration source contract; no browser, network or live data."""
+"""Isolated H5/F3/G3 integration source contract; no browser, network or live data."""
 from pathlib import Path
 import hashlib
 import importlib.util
 import unittest
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
 BASE = ROOT.parent / "pm035-b15b-symbols"
 PINS = {
     "H5": ("Skogssikt-PM035-Q1a1-H5-kandidat.svg", "29ea085806f14a4c8a4550840cdeaf364af74b0dacd5c5886a67007b8706c384", "484b2795674b20723e59c8d454956f60546c8766", 17337, 303),
     "F3": ("Skogssikt-PM035-Q1a1-F3-kandidat.svg", "f711b41067702d4ee920cb9f98594f0828900388e225f4d652334c7d22640bfa", "00a0330fd1f903e72434faf0f0a42dfee83cc63e", 11619, 203),
+    "G3": ("Skogssikt-PM035-Q1b1-G3-kandidat.svg", "d63d0f309191ff2ac79545c9a0e478ad79b948f5ff2c3ff170cdc6e865ea6cc4", "ed046335638e346a5e298a8cb46cdcd5617ae295", 15648, 275),
 }
-REPLACE = {"H4": "H5", "F2": "F3"}
+REPLACE = {"H4": "H5", "F2": "F3", "G2": "G3"}
 
 def git_blob(data):
     return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
@@ -40,7 +42,7 @@ def expected_html():
     require(baseline.validate_fixture(original) == 16, "baseline fixture")
     expected = original.replace("B15b isolerad symbolfixture", "Q1b isolerad symbolfixture")
     expected = expected.replace("Skogssikt · isolerad symbolfixture", "Skogssikt · isolerad symbolfixture Q1b")
-    expected = expected.replace("Enbart fiktiva exempel.", "Testkandidater H5 och F3. Enbart fiktiva exempel.")
+    expected = expected.replace("Enbart fiktiva exempel.", "Testkandidater H5, F3 och G3. Enbart fiktiva exempel.")
     for key, (name, _, _, _) in baseline.ASSETS.items():
         new = REPLACE.get(key)
         if new:
@@ -73,6 +75,23 @@ class Q1bIntegrationTests(unittest.TestCase):
         self.assertEqual({p.name for p in (BASE / "assets").iterdir()}, {a[0] for a in baseline.ASSETS.values()})
         for name, blob, _, _ in baseline.ASSETS.values():
             self.assertGreater(baseline.validate_svg((BASE / "assets" / name).read_bytes(), blob), 0)
+
+    def test_g3_exact_stem_harmonization(self):
+        def cells(raw):
+            root = ET.fromstring(raw)
+            return {(int(n.attrib["x"]), int(n.attrib["y"])): n.attrib["fill"] for n in list(root)[1:]}
+        g2 = cells((BASE / "assets" / baseline.ASSETS["G2"][0]).read_bytes())
+        g3 = cells((ROOT / "assets" / PINS["G3"][0]).read_bytes())
+        f3 = cells((ROOT / "assets" / PINS["F3"][0]).read_bytes())
+        self.assertEqual(set(g2), set(g3))
+        changed = {(x, y) for x, y in g2 if g2[x, y] != g3[x, y]}
+        self.assertEqual(changed, {(24, y) for y in (14, 15, 17, 18, 19, 20)})
+        self.assertTrue(all(g2[p] == "#e6dfc7" and g3[p] == "#514d38" for p in changed))
+        self.assertTrue(all(f3[x, y] == g3[x+8, y] for x in range(16, 20) for y in range(14, 22)))
+
+    def test_rejects_old_mixed_forest_reference(self):
+        with self.assertRaises(ValueError):
+            validate_html(self.html.replace(PINS["G3"][0], baseline.ASSETS["G2"][0], 1))
 
     def test_exact_html_and_rows(self):
         self.assertEqual(validate_html(self.html), 16)
