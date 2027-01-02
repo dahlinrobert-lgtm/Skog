@@ -147,3 +147,35 @@ New [offline test](../skogskoll/tests/fixtures/pm035-q1b-symbols/test_q1b_fixtur
 - Subjective feedback only: 2× flow symbols distinguish the standing tree/axe, cut stock, hand and satellite; 1× legend needs accompanying labels/status especially hand and birch. Separate geometry and tree descriptions clarify intended meaning. No empirical recognition, actual CSS viewport/DPR/touch/scroll, contrast, accessibility, graphical rights or production-font acceptance claimed. No approval of final layout or navigation implied.
 - Next: owner visual feedback on these exact sheets, optional separately approved early Mistral design-feedback-only mandate (not Mistral 004); no transfer now. Qualified actual Q2 12/12 HOLD, 0/30, prior 0/45, zero participants; B15c.3b protocol/consent/custody and stimulus qualification, separate Mistral 004 qualified captures and approval; B15d before B16. Local VM PAUSED, rights/font/accessibility and PM-036 activation, beta/production and intake #2825 unchanged.
 - PR path preflight READY_FOR_REVIEW after corrected file-list query, 26 observed open PRs, no observed overlap, non-atomic; not a publication/merge gate for anything outside isolated scope.
+
+
+## 11. Q1b.3 – exact private responsive design-consultation proposal and beta order (2027-01-02)
+
+[#2856](https://github.com/dahlinrobert-lgtm/Skog/pull/2856) verified merged at `7adb9b6536a202ed507beabbe116489f7a1c5dd2`. Three main Q1b source blobs (HTML, test, exact G3) matched the reviewed branch pins. Main [UI run 53284660127](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/53284660127) completed success, customer-ui-tests job 165015138067 step 31 success (existing Q0 B15b entrypoint; no hosted Q1b count asserted). Prior 50+10 local tests retained, not rerun for this docs-only task. Both private Library PNGs read back in fresh local directory, version 0, byte count and SHA-256 exactly matched section 10; PNG decode validation/dimensions 2/2 PASS. No new artwork, runtime, third-party access or transmission. Intake #2825 remains open; two incoming filenames observed, no observed open incoming-path PR; not a new intake or disposition.
+
+**Q1B3_CONSULTATION_PROPOSED / NOT_SENT / OWNER_APPROVAL_REQUIRED.** Owner asked to continue after #2856, authorizing preparation, not external disclosure. Proposed single manual advisory task `PM035-Q1B3-DESIGN-REVIEW-001`, Mistral Flash 5 High (owner-selected model label from prior reviews; exact current provider version/availability unverified). Reviewer ChatGPT. Source main above and exactly the two unchanged private PNG inputs in section 10 (names/dimensions/hash pinned); they depict fictional examples, no actual geography/persons, no external artwork. The proposed clearance includes only these images and the exact Swedish instruction below, not this repo, additional files, previous reviews or public links. Owner must confirm provider terms/data use and no additional charge before manual transfer; one answer, <=450 words (proposed output ceiling, <=1200 generated tokens if controllable), <=10 minutes, incremental 0 SEK including review, one attempt, no API or upgrade. Actual usage/model version/billing unknown until reported; no paid retry, no substitution or further attachments; stop if model or budget cannot be honored. Valid for this one approved manual session within 24h of affirmative owner decision. No credential/repo/write/merge/implementation/delegation/publication rights. Original answer returned privately to ChatGPT as UTKAST for independent disposition; only separately permitted sanitized observations may later be recorded. Not formal Mistral 004 and never replacement for actual capture/recognition/accessibility/rights verification.
+
+### Exact proposed instruction (manual, after owner approval only)
+
+> UPPDRAG: PM035-Q1B3-DESIGN-REVIEW-001
+>
+> Du är tillfällig designgranskare för Skogssikt. Granska endast de två bifogade PNG-filerna: Skogssikt-PM035-Q1b2-mobil.png (780 × 844, två nominella mobilpaneler) och Skogssikt-PM035-Q1b2-dator.png (1440 × 900). De är statiska designskisser med fiktiva exempel, inte fungerande gränssnitt, verklig karta eller godkänd produktionsgrafik. Utgå från vad som faktiskt syns; inga andra källor, länkar, verktyg eller bildgenerering.
+>
+> Bedöm R1 symbolernas igenkänning vid visad storlek, särskilt trädet/yxan, handen och björken; R2 skillnaden mellan händelsetyp, källstatus, osäkerhet och separat geometri; R3 informationshierarki och läsbarhet i mobilens flöde och legend samt skillnader mot datorversionen; R4 visuell konsekvens och möjlig association till spelgrafik; R5 högst tre prioriterade, konkreta förbättringsförslag inför beta som bevarar symbolfamiljen om möjligt. Skilj iakttagelse från hypotes; ange bild, panel och berörd detalj. Ange vad som inte kan bedömas från bilderna. Påstå inte faktisk kontrast, tillgänglighet, rättslig särprägel, användarbeteende, touch/scroll, typsnitts- eller webbläsaracceptans. Fatta inga publiceringsbeslut, rita inte om och ändra inga filer.
+>
+> Svara en gång på svenska, max 450 ord, märkt UTKAST, med uppdrags-ID, faktiskt lästa bilagor, modell/version (okänd om ej känd), R1–R5 (observation, risk, föreslagen åtgärd/verifiering), begränsningar och rekommendation BEHÅLL / JUSTERA / OKÄNT per högst tre prioriterade punkter. Om underlag inte kan läsas, skriv OKÄNT. Ingen vidare åtkomst eller kostnad. Stoppa inom 10 minuter.
+
+### Risk-based beta sequence
+
+| Step | Evidence / remaining gate |
+| --- | --- |
+| Q0 | Existing main static symbol contracts step 31 PASS; Q1b 10 local PASS historical. Optional same existing CI test entrypoint extension only after separately approved scope/pin check, not necessary to send design review. |
+| Q1b.3a | Owner exact disclosure and zero-cost approval; manual draft returned privately. |
+| Q1b.3b | Independent review against the two pinned images and existing status contracts; disposition per observation (retain, targeted revision, defer/unknown). No automatic redraw or implementation. |
+| Q1b.freeze | Owner settles design candidate and any justified exact delta; maintain isolated fixture, review and regressions. |
+| B15c.3b | Recognition pilot protocol already staged; qualify exact stimuli and consent/custody before contact or collection. Zero participants; 1×/2× recognition still untested. |
+| Q2 / B15c.2 | Actual 12/12 gates HOLD, 0/30 actual, prior 0/45; separate suitable verified runtime/controls and actual presentation evidence. Local VM PAUSED; do not reopen by default. |
+| B15c.4-M | Formal Mistral 004 only on separately approved qualified actual captures; this design consultation cannot satisfy it. |
+| B15d / B16 | Consolidate remaining design, font, accessibility, rights, customer/release and security gates; separate explicit beta activation after acceptance. No production authorization. |
+
+Docs-only preflight READY_FOR_REVIEW, 26 observed open PRs, no overlap observed, non-atomic. No changes to stable handover index, main code, workflow, data or PM-036 activation.
