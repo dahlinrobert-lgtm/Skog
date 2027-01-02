@@ -161,3 +161,7 @@ jobs:
 
       - name: Check synthetic F1R owner-local network rehearsal reports (no host calls)
         run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_os_network_rehearsal_policy.py -v
+
+      - name: Check PM-035 static symbol source and recognition contracts (no browser)
+        working-directory: skogskoll/tests/fixtures/pm035-b15b-symbols
+        run: python3 -B -m unittest -v test_fixture.py test_acceptance_plan.py test_recognition_plan.py test_recognition_plan_r.py

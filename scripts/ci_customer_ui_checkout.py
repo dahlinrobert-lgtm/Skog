@@ -20,11 +20,19 @@ PINNED_WORKFLOW_SHA256 = "d7cb897dd1f84761862d353209f028408e7024d7aec54ca7a136a1
 PINNED_FALLBACK_WORKFLOW_SHA256 = "c71e1722b8a01eb8ba14e0f7a79430b8408148d3e8d1e66d0ea6684bf5b409fc"
 
 
+# Q0-CI: exact new workflow pair; previous benchmark cohorts remain independently pinned.
+Q0_WORKFLOW_SHA256 = "42b5ef03df1f677c23d61017a543b5d9c553aeaf43e3026900e61cb8862eccce"
+Q0_FALLBACK_WORKFLOW_SHA256 = "1868ba9f993244563cfe00ecb4acd08817b2776f0d30d6f5339948144834ae70"
+Q0_DIRECTORY = "skogskoll/tests/fixtures/pm035-b15b-symbols"
+Q0_COMMAND = "python3 -B -m unittest -v test_fixture.py test_acceptance_plan.py test_recognition_plan.py test_recognition_plan_r.py"
+
+
 def workflow_digest(root):
     raw = (root / WORKFLOW).read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     if digest not in (WORKFLOW_SHA256, PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256,
-                      PINNED_WORKFLOW_SHA256, PINNED_FALLBACK_WORKFLOW_SHA256):
+                      PINNED_WORKFLOW_SHA256, PINNED_FALLBACK_WORKFLOW_SHA256,
+                      Q0_WORKFLOW_SHA256, Q0_FALLBACK_WORKFLOW_SHA256):
         raise ValueError("ordinary workflow changed; review and rebind experiment")
     return digest
 
@@ -34,11 +42,15 @@ def commands(root):
     raw = (root / WORKFLOW).read_bytes()
     result = re.findall(r"^        run: (.+)$", raw.decode("utf-8"), re.M)
     if digest in (PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256,
-                  PINNED_WORKFLOW_SHA256, PINNED_FALLBACK_WORKFLOW_SHA256):
+                  PINNED_WORKFLOW_SHA256, PINNED_FALLBACK_WORKFLOW_SHA256,
+                  Q0_WORKFLOW_SHA256, Q0_FALLBACK_WORKFLOW_SHA256):
         if result[:2] != ["|", "|"]:
             raise ValueError("unexpected checkout guard structure")
         result = result[2:]
-    if len(result) != 24 or not all(
+    q0 = digest in (Q0_WORKFLOW_SHA256, Q0_FALLBACK_WORKFLOW_SHA256)
+    if q0 and (not result or result[-1] != Q0_COMMAND or result.count(Q0_COMMAND) != 1):
+        raise ValueError("unexpected Q0-CI command contract")
+    if len(result) != (25 if q0 else 24) or not all(
         c.startswith(("node --test ", "python3 -B ", "env -u SKOGSSIKT_TEST_SKIP_GPG_AGENT python3 -B "))
         for c in result
     ):
@@ -84,8 +96,10 @@ def parse_python(output):
 
 
 def execute(command, root):
+    # Mirror the exact reviewed Q0 workflow step working-directory only.
+    cwd = root / Q0_DIRECTORY if command == Q0_COMMAND else root
     proc = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", command],
-                          cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           text=True, timeout=180, check=False)
     print(proc.stdout, flush=True)
     if proc.returncode:
