@@ -1,0 +1,64 @@
+# PM-035 Q1 – exakt pixelgranskningsunderlag före beta (2027-01-02)
+
+Bas `3af349cc8400ae667f8335287aff2fb15977a03c`; [#2850](https://github.com/dahlinrobert-lgtm/Skog/pull/2850) verifierad mergad. Ägaren bad fortsätta med uppdaterad betaplan. **Q0_CI_PASS / Q1_SCOPE_PROPOSED / RENDER_NOT_RUN / ACTUAL_ACCEPTANCE_HOLD.** Lokal VM fortsatt PAUSED. Inga nya program, browserstarter, hostprober, CI-dispatcher, extern AI-överföring, deltagare eller tillkommande utlägg. [Q0/Q1/Q2/Q3 riskrebase](PM035_B15_VISUAL_QA_RISK_REBASE_20270102.md) oförändrad: detta är förberedelse inför ett separat godkänt visuellt feedbackprov, inte ändrad säkerhetsmodell.
+
+## 1. Q0-CI bekräftat på PR och main
+
+[PR-körning 53216260577](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/53216260577), exakt PR-head `8a99c4c1c4484b76ad25bf1f3bdd6a5518737628`, job 164796285281; [main push 53280080229](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/53280080229), head samma som denna bas, job 165000543222. Båda customer-ui-tests success; i båda steg 31 "Check PM-035 static symbol source and recognition contracts (no browser)" completed/success, verifierat via job metadata. 50/50 symbol + 16/16 checkout tidigare lokalt verifierade; stegets testantal inte omhämtat ur hosted logg. Inte browserpass. Ingen ny dispatch eller billingmätning.
+
+## 2. exakt källunderlag, ingen ny grafik
+
+Nio redan owner-approved offentliga B15b-pixel-SVG och befintligt statiskt HTML, från `skogskoll/tests/fixtures/pm035-b15b-symbols/` inklusive assets/. 10/10 Git-blobsha och SHA-256 över återlästa UTF-8 bytes kontrollerade mot aktuell main och identiteter i [B15c.2a-D](PM035_B15C2D_STATIC_BROWSER_DESIGN_20270101.md) och B15c.1:s pinnar. Totalt 160083 bytes; antal fyllda 1×1 celler är det faktiska strukturantalet, inte visuellt kvalitetsbetyg eller en semantisk bedömning av yxans/handens celler.
+
+| Fil | Bytes | Git blob | SHA-256 | Fyllda celler |
+|---|---:|---|---|---:|
+| `Skogssikt-PM035-B10-A3-kandidat.svg` | 16534 | `0a469cffb56e7a4830d7f2d7e5f9b9c42d64dfe7` | `7421254fc4e3068bd3255d443f8d411e7841e68294ae190fb9c4e7fb77909574` | 292 |
+| `Skogssikt-PM035-B10-H4-kandidat.svg` | 19757 | `3c80fa2bd425f578749db8988fb6d23ddce256b9` | `38ccf04f004511107aa06bb721188632dec7e475c8c0749b159e9012c8214d9b` | 346 |
+| `Skogssikt-PM035-B11-B1-kandidat.svg` | 16363 | `f72330fed599bdd4110aca862ee655bee1117f2b` | `0bf56ad6eb617d482cf4326934b176e380fb6396dde94cc8dfd6b45f5655e17b` | 287 |
+| `Skogssikt-PM035-B14-C2-kandidat.svg` | 18195 | `9c91cd7a15c150647ff3c28563ae25b20d347e59` | `cb9731dea19d656840cfb0271ceb92c580d4237ed4dac5004d6d2d5b2393e814` | 321 |
+| `Skogssikt-PM035-B14-D2-kandidat.svg` | 15515 | `7ad6b506255155cf70745856cead3ca8491b473b` | `2ad5ef883c95b6b90dd7d41aa872f3ac00ef302bbbe64602b8aa69fcba724413` | 271 |
+| `Skogssikt-PM035-B14-E2-kandidat.svg` | 13078 | `9d5946ae2aee32c85621207695e82f9c9e45b2bf` | `7530b75235c48e9d8b32a1a9c113f6313f28755155526a4ed8abdc5bc268b969` | 229 |
+| `Skogssikt-PM035-B14-F2-kandidat.svg` | 11608 | `d5c6730fd7ded7476a03489c784375e3b9638f7b` | `c8fe792b61c278ef76d73449427c7517db75f4a48bbed436f3db28dc781145a0` | 203 |
+| `Skogssikt-PM035-B14-G2-kandidat.svg` | 15648 | `e1f25faaeb458555c8580896701b0302e24c13b8` | `4aff64f19458012590d38b223abe066d3313c8b948ecbab6978cddc1392408ab` | 275 |
+| `Skogssikt-PM035-B14-I2-kandidat.svg` | 25539 | `cd22023a6989a04030febb7843d68c7b431d613a` | `f93da33f843fbcfc7d5f8b879d0435e21715f97700bd53ef9606cae969377d06` | 451 |
+| `index.html` | 7846 | `86100f12b3a723db039bc93f7c76bee1667228aa` | `ef6fd2738cbe056a1caa0c2585d20cf1438ca420e23c8e211cb2d754774aa1df` | — |
+
+Alla nio SVG: exakt 36×24 viewBox/width/height och crispEdges, en title samt unika in-bounds 1×1 rect med sexsiffrig RGB-färg. Ingen färgförändring, omritning, generering, antialiasing, resampling, extern referens, runtime eller rendering gjord. HTML läst för sju händelsemotivs ordning samt två separata skogsbeskrivningar; inte webbläsarkörd. Kontroll av källstruktur är inte allmän SVG-/browser-securityattest.
+
+## 3. Q1a – två föreslagna privata pixelkontaktblad, endast efter ägarbeslut
+
+**Rekommenderad snabb första feedback:** exakt rasteravläsning av tillåtna enhetsceller i redan verifierade SVG, inte exekvering av SVG/HTML i en browser. Använd redan tillgänglig lokal agent-Python standardbibliotek, strikt XML-/attribut-/storleks-/pinvalidering före konstruktion, kopiera varje cells ursprungliga RGB till motsvarande pixlar (heltalsskala, ingen bildbearbetning/ny symbol). PNG encode/decode med stdlib, en direkt pixeljämförelse per placering mot oberoende källcell för att verifiera färg och koordinat, transparent/outside cell ersätts endast av vald bakgrund i kontaktblad. Inget behov av ImageGen, extern rasterisering, fonts eller nya paket. Föreslagen metod specifikt för detta material, inte generell SVG-renderare. Vid en avvikande källa, struktur, färg, dimension, filantal, outputstorlek eller verifieringsfel STOP/HOLD, ingen fallback, retry eller delpublicering. Gör ingen browserpreview genom denna scope. Inga outputfiler ännu skapade.
+
+- `Skogssikt-PM035-Q1-symboler.png`: RGB, exakt 576×720 px, nio rader à 80 px. Radordning A3, B1, E2, C2, D2, H4, I2, F2, G2 (HTML:s ordning). Tre 192-px breda kolumngrupper: vit #ffffff (panel), ljus mark #f6f7f2 (fixture-bakgrund), föreslagen vatten #dcecf2 (syntetisk färg, ej karta). Inom varje grupp: 36×24 på (18,28) och 72×48 på (88,16) relativt gruppens/radens övre vänstra hörn. 54 placeringar. Endast pixelmotiven, inga cue-texter i själva bilden. Rad- och kolumnnyckel levereras utanför bilden i chatten. 1×/2× avser bildpixlar, inte verifierad fysisk storlek eller CSS/DPR.
+- `Skogssikt-PM035-Q1-yxa-hand-detalj.png`: RGB, exakt 480×192 px med vit bakgrund, två 216×144 utsnitt (6× förstoring av hela A3 respektive H4, vänster/höger vid (12,24)/(252,24)). Ingen ändring av celler, enbart läsbar teknisk förstoring. Inte alternativ symbol.
+- Vit/mark/vatten är en designtriage, inte 72-cellstudien; ingen gråskala, ändrad palett, syntetisk karta eller layout-/statusmock i Q1a. 56 placeringar sammanlagt, **ingen deltagare**. Resultat märkta `VISUAL_FEEDBACK_ONLY`, revision, exakt SHA-256 av två PNG, bildstorlek och metod. Högst 2 PNG och högst 2 MiB per fil, högst 10 min/0 kr tillkommande. Spara exakt två verifierade bilder privat i ägarens projektbibliotek, visa i chatten om möjligt, inga nya filer/graphics i GitHub och ingen Mistral-/annan extern överföring. Inga privata data, nätåtkomst för render, browser, installation, cloud resource eller ägardator. Om privat leverans inte går, HOLD för leverans, ändra inte destination. Inte en studie- eller formell tillgänglighetsattest.
+
+## 4. Granskningsfrågor (ägaren + ChatGPT, ingen extern rådgivare nu)
+
+| Ordning | Motiv | Prioriterad designfråga |
+|---|---|---|
+| 1 | A3 – avverkningsanmälan | Går det att känna igen yxhuvud och skaft tillsammans med stående träd vid 1× och 2×? |
+| 2 | B1 – utförd avverkning | Går stocken att skilja från A3 utan etikett? |
+| 3 | E2 – satellitobservation | Är observationsmotivet distinkt, utan antydan om säker bekräftelse? |
+| 4 | C2 – samråd | Risk för association till godkännande? |
+| 5 | D2 – naturvårdsbränning | Risk för förväxling med aktiv brand? |
+| 6 | H4 – skyddat naturområde | Går handen att identifiera? Risk för gränstolkning? |
+| 7 | I2 – myndighetsärende | Skiljer det sig visuellt från samråd och beslut? |
+| 8 | F2 – björk | Trädslag känns igen snarare än en händelse? |
+| 9 | G2 – blandskog | Skillnad från enskilt trädslag utan kvantitativt påstående? |
+
+Bedöm kontrast mot de tre bakgrunderna, silhuett, pixelstorlek, visuell vikt och distinkthet. Redovisa OK / FÖRBÄTTRING / OSÄKERT per motiv som subjektiv designfeedback, konkreta iakttagelser vid 1×/2×. Värden för verklig igenkänning/särprägel, kontrastgränser, fysisk display och tillgänglighet kräver senare separata kontroller. Ingen omritning eller autoimplementation. Ägaren avgör vilka ändringar som föreslås i separat kandidat (oförändrade B15b-blobbar).
+
+## 5. Uppdaterad väg mot beta
+
+| Steg | Status |
+|---|---|
+| Q0/Q0-CI | PASS (source regression och hosted step observed success) |
+| Q1a | Exakt scope här; separat ägarbeslut före rasteravläsning. |
+| Q1b | Därefter responsiv UX/presentation, läsbar layout, fiktiva källstatusar, separat geometri och legend i mobil/desktop. Endast efter exakt metod- och miljöklarering. Ingen B15c.2 PASS från kontaktblad. |
+| B15c.3b | Kandidatprotokoll för igenkänning; consent/custody och kvalificerad stimuli före deltagare. 0 deltagare. |
+| Q2/B15c.2 | 0/30 actual, tidigare 0/45, 12/12 actual HOLD. Separat risk- och evidensprövning av verklig browseracceptans (inte VM-workaround). |
+| B15c.4-M | Mistral 004 först efter kvalificerade faktiska mobil-/desktop-captures och separat exakt klarering. Om ägaren önskar tidigare kontaktbladsråd krävs separat mandat och egen etikett, inte 004. |
+| B15d/B16 | Samlat ägarbeslut efter faktisk acceptans, rättigheter, Source Sans 3 och tillgänglighet; ingen beta-/produktionsaktivering. |
+
+Nästa konkreta ägarbeslut: godkänn exakt Q1a, två PNG, ovan metod och scope, för privat visuell granskning; först då skapas kontaktblad och granskas. Ingen ny host, VM eller konfiguration. Projektets tidigare säkerhetsgrindar och PM-036 activation, beta/produktion och intake #2825 oförändrade. Dok-PR endast, ingen ny grafik, kod, testdispatch eller runtimekörning; 10/10 source blob- och strukturkontroller lokalt, hosted metadata återläst. Inga nya kostnader initierade.
