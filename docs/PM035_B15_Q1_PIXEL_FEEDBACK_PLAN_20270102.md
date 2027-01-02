@@ -62,3 +62,31 @@ Bedöm kontrast mot de tre bakgrunderna, silhuett, pixelstorlek, visuell vikt oc
 | B15d/B16 | Samlat ägarbeslut efter faktisk acceptans, rättigheter, Source Sans 3 och tillgänglighet; ingen beta-/produktionsaktivering. |
 
 Nästa konkreta ägarbeslut: godkänn exakt Q1a, två PNG, ovan metod och scope, för privat visuell granskning; först då skapas kontaktblad och granskas. Ingen ny host, VM eller konfiguration. Projektets tidigare säkerhetsgrindar och PM-036 activation, beta/produktion och intake #2825 oförändrade. Dok-PR endast, ingen ny grafik, kod, testdispatch eller runtimekörning; 10/10 source blob- och strukturkontroller lokalt, hosted metadata återläst. Inga nya kostnader initierade.
+
+
+## 6. Q1a – owner-approved exact pixel reading completed (2027-01-02)
+
+[#2851](https://github.com/dahlinrobert-lgtm/Skog/pull/2851) verified merged; owner asked to continue the exact Q1a proposal. Base `c97fabf501c1caf8dbb02b31428473712a4b8e45`. **VISUAL_FEEDBACK_ONLY / SOURCE_PIXEL_CHECK_PASS / PRIVATE_DELIVERY_SAVED / ACTUAL_ACCEPTANCE_HOLD.** Re-fetched all 10 exact source files against main, 160083 bytes; 10/10 Git blob, byte length and SHA-256 matches against section 2; 9/9 strict unit-cell and count checks. Python 3.12.16 stdlib in agent scratch only: exact integer RGB cell mapping, lossless PNG encode/decode, separate regex-based source-cell reference comparison of every output pixel including background and padding, 56/56 placements, 506880/506880 image pixels. Two files, no new SVG/art, no browser/HTML execution, no new dependencies, no owner PC, no study. Both verified local output bytes saved privately in project Library; save receipts matched filenames/byte lengths; saved bytes not independently re-downloaded. No PNG or private path/IDs in GitHub, no Mistral transfer, no new paid resources initiated (actual billing not measured).
+
+| Private output filename | Dimensions | Bytes | SHA-256 |
+|---|---:|---:|---|
+| `Skogssikt-PM035-Q1-symboler.png` | 576×720 | 12854 | `cfb81fa2219031e5d46633a1d6298d587db953b9ee0a86c861e39f9fad55870e` |
+| `Skogssikt-PM035-Q1-yxa-hand-detalj.png` | 480×192 | 1699 | `7ae1d45db3f74138ae14db50a9e0c2d2063cf96efec88a543ade20c1c0456674` |
+
+### Subjective ChatGPT design observations (actual private contact sheets)
+
+| Motif | Disposition | 1×/2× feedback |
+|---|---|---|
+| A3 | OK | Axe head and shaft distinguishable at 2× and recognizable at 1× with known context; much clearer enlarged. Keep candidate pending owner feedback. |
+| B1 | OK | Two separated log parts, distinct from standing A3; 1× less wood-grain detail, silhouette retained. |
+| E2 | OK | Blue-gray satellite silhouette distinct from C2/I2; at 1× details compact; text must carry observation uncertainty. |
+| C2 | OK | Speech bubble reads as dialogue; no obvious approval mark. Small dots less distinct at 1×. |
+| D2 | OSÄKERT | Strong flame/tree silhouettes at both scales; cannot by itself distinguish prescribed burning from wildfire. |
+| H4 | FÖRBÄTTRING | Both cupped hands visible enlarged, at 1× can resemble a cradle/abstract curve, at 2× finger/thumb meaning remains less immediately clear; prioritize owner decision about hand candidate or text reinforcement. Not an area-boundary test. |
+| I2 | OK | Document outline distinguished from speech bubble, even at 1×; no proof of case versus permit/status understanding. |
+| F2 | FÖRBÄTTRING | Pale narrow birch trunk weak against white/light ground; crown remains visible, consider subtle contrast adjustment only in separate candidate. |
+| G2 | OK | Two distinct crowns/trees read together, at 1× similar pale birch trunk limitation. |
+
+All three backgrounds were inspected; overall dark outlines and green/brown/blue-gray palette visually coherent, no measured contrast threshold or legal distinctiveness determination, no blinded observation, no physical size or CSS/device validation. Art remains unchanged. Prior Q0 evidence retained. No actual participants, 0/30, prior 0/45, 12/12 actual controls HOLD.
+
+**Next owner decision:** review the two private images. Recommend one focused H4 candidate and optional F2 contrast refinement only if owner requests changes, separately scoped without modifying exact B15b originals; otherwise Q1b documentary responsive presentation scope (mobile/desktop synthetic layout and status/geometry cue review, separate method approval before actual output). B15c.3b human study separate consent/custody and stimulus qualification; B15c.4-M Mistral 004 still separate qualified actual captures/approval. B15d before B16; no beta/production activation. Local VM PAUSED. No code change or new CI dispatch; Q1a source/raster verification is the new test evidence, not actual browser acceptance.
